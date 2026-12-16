@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>神秘星象館 · 22張大阿爾克那塔羅牌</title>
+  <title>神秘星象館 · 78張全套塔羅牌聖殿</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -39,6 +39,31 @@
       pointer-events: none;
     }
 
+    /* 右上角懸浮音效控制按鈕 */
+    .audio-toggle-btn {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 100;
+      background: rgba(22, 12, 51, 0.85);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      padding: 0.45rem 1rem;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(229, 193, 88, 0.35);
+      backdrop-filter: blur(6px);
+      transition: all 0.3s ease;
+    }
+
+    .audio-toggle-btn:hover {
+      background: var(--gold);
+      color: #140b2e;
+      box-shadow: 0 0 22px rgba(229, 193, 88, 0.75);
+    }
+
     /* ================= 第一頁：虛幻華麗首頁 ================= */
     #landing-page {
       position: relative;
@@ -60,7 +85,6 @@
       pointer-events: none;
     }
 
-    /* 華麗魔法陣光環 */
     .magic-circle {
       position: relative;
       width: 240px;
@@ -126,7 +150,6 @@
       margin-bottom: 2.8rem;
     }
 
-    /* 歡迎光臨按鈕 */
     .enter-btn {
       position: relative;
       padding: 1rem 3.4rem;
@@ -153,21 +176,23 @@
       transform: scale(0.98);
     }
 
-    /* ================= 第二頁：塔羅牌圖鑑與每日占卜 ================= */
-    #main-page {
+    /* ================= 內頁共用外框與導覽列 ================= */
+    .inner-page {
       position: relative;
       z-index: 1;
       display: none;
       max-width: 1320px;
       margin: 0 auto;
-      padding: 2.5rem 1.5rem 5rem;
-      animation: fadeInPage 0.9s ease forwards;
+      padding: 4.5rem 1.5rem 5rem;
+      animation: fadeInPage 0.75s ease forwards;
     }
 
     header.top-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 1rem;
       border-bottom: 1px solid rgba(229, 193, 88, 0.25);
       padding-bottom: 1rem;
       margin-bottom: 2.5rem;
@@ -175,11 +200,17 @@
 
     header.top-bar h2 {
       color: var(--gold);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       letter-spacing: 0.1em;
     }
 
-    .back-btn {
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .nav-btn {
       background: rgba(229, 193, 88, 0.12);
       border: 1px solid var(--gold);
       color: var(--gold-light);
@@ -187,12 +218,15 @@
       border-radius: 20px;
       cursor: pointer;
       font-family: inherit;
+      font-size: 0.9rem;
       transition: 0.3s;
     }
 
-    .back-btn:hover {
+    .nav-btn:hover,
+    .nav-btn.active {
       background: var(--gold);
       color: #140b2e;
+      font-weight: 700;
     }
 
     .section-header {
@@ -211,7 +245,7 @@
     .section-header p {
       color: #c5badb;
       font-size: 0.98rem;
-      max-width: 760px;
+      max-width: 780px;
       margin: 0.6rem auto 0;
       line-height: 1.75;
     }
@@ -220,16 +254,44 @@
       color: var(--gold-light);
     }
 
-    /* 上方區塊：22張全數攤開網格 */
+    /* 小牌花色篩選列 */
+    .suit-filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .suit-btn {
+      background: rgba(25, 14, 56, 0.85);
+      border: 1px solid rgba(229, 193, 88, 0.45);
+      color: var(--text-light);
+      padding: 0.5rem 1.25rem;
+      border-radius: 25px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: all 0.25s ease;
+    }
+
+    .suit-btn:hover,
+    .suit-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #160c33;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(229, 193, 88, 0.5);
+    }
+
+    /* ================= 卡牌網格與 3D 翻轉效果（第二頁與第三頁共用） ================= */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
       gap: 1.4rem;
       justify-items: center;
-      margin-bottom: 4.5rem;
+      margin-bottom: 3rem;
     }
 
-    /* 3D 翻牌容器 */
     .tarot-card {
       width: var(--card-w);
       height: var(--card-h);
@@ -259,7 +321,6 @@
       overflow: hidden;
     }
 
-    /* 卡牌正面（圖片與牌名） */
     .card-front {
       background: linear-gradient(160deg, #1f1442 0%, #0d0821 100%);
       display: flex;
@@ -275,10 +336,10 @@
 
     .card-numeral {
       font-family: 'Cinzel Decorative', serif;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--gold);
       text-align: center;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
     }
 
     .card-art {
@@ -293,20 +354,19 @@
     }
 
     .card-art svg {
-      width: 78px;
-      height: 78px;
+      width: 76px;
+      height: 76px;
       filter: drop-shadow(0 0 8px rgba(229, 193, 88, 0.5));
     }
 
     .card-name-zh {
       text-align: center;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--gold-light);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
 
-    /* 卡牌背面（正位與逆位涵義） */
     .card-back-meaning {
       transform: rotateY(180deg);
       background: linear-gradient(155deg, #271754 0%, #110929 100%);
@@ -314,8 +374,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      font-size: 0.74rem;
-      line-height: 1.42;
+      font-size: 0.73rem;
+      line-height: 1.4;
       text-align: left;
     }
 
@@ -323,7 +383,7 @@
       text-align: center;
       color: var(--gold);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       border-bottom: 1px solid rgba(229, 193, 88, 0.35);
       padding-bottom: 4px;
       margin-bottom: 4px;
@@ -343,80 +403,99 @@
       color: #ffa8a8;
     }
 
-    /* 分隔線 */
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      margin: 2rem 0 4rem;
-      opacity: 0.5;
+    /* 頁面底部快速前往下一頁按鈕 */
+    .page-footer-nav {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-top: 2rem;
     }
 
-    /* ================= 下方區塊：今日運勢隨機抽牌 ================= */
+    /* ================= 第四頁：真實三牌陣占卜測驗 ================= */
     .fortune-section {
-      background: rgba(18, 10, 44, 0.75);
+      background: rgba(18, 10, 44, 0.78);
       border: 1px solid rgba(229, 193, 88, 0.35);
       border-radius: 20px;
       padding: 2.5rem 1.5rem;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
     }
 
-    /* 22張蓋起來的牌陣 */
+    .spread-status-bar {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding: 0.85rem 1.2rem;
+      background: rgba(229, 193, 88, 0.1);
+      border: 1px dashed rgba(229, 193, 88, 0.5);
+      border-radius: 12px;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      color: var(--gold-light);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    /* 78張全牌組蓋牌陣 */
     .facedown-deck {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
-      margin: 1.8rem auto 2rem;
-      max-width: 1050px;
+      gap: 8px;
+      margin: 1.5rem auto 2rem;
+      max-width: 1120px;
     }
 
     .facedown-card {
-      width: 78px;
-      height: 126px;
-      border-radius: 8px;
+      width: 56px;
+      height: 92px;
+      border-radius: 6px;
       border: 1.5px solid var(--gold);
       background:
         radial-gradient(circle at center, rgba(229, 193, 88, 0.25) 0%, transparent 60%),
-        repeating-linear-gradient(45deg, #1b0f40 0px, #1b0f40 6px, #261659 6px, #261659 12px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        repeating-linear-gradient(45deg, #1b0f40 0px, #1b0f40 5px, #261659 5px, #261659 10px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.3s ease;
     }
 
     .facedown-card::after {
       content: "✦";
       color: var(--gold);
-      font-size: 1.35rem;
-      text-shadow: 0 0 8px var(--gold);
+      font-size: 1.05rem;
+      text-shadow: 0 0 6px var(--gold);
     }
 
-    .facedown-card:hover {
-      transform: translateY(-10px) scale(1.06);
-      box-shadow: 0 10px 22px rgba(229, 193, 88, 0.55);
+    .facedown-card:hover:not(.picked) {
+      transform: translateY(-9px) scale(1.08);
+      box-shadow: 0 10px 20px rgba(229, 193, 88, 0.55);
       z-index: 2;
     }
 
-    .facedown-card.selected {
-      border-color: #fff;
-      box-shadow: 0 0 25px var(--gold-light);
-      transform: translateY(-12px) scale(1.08);
+    .facedown-card.picked {
+      opacity: 0.22;
+      pointer-events: none;
+      transform: scale(0.92);
+      border-color: #666;
     }
 
     .draw-actions {
-      text-align: center;
-      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
     }
 
     .random-btn {
       padding: 0.75rem 2rem;
       font-family: inherit;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       color: #160c33;
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
       border: none;
@@ -426,46 +505,101 @@
       transition: 0.3s;
     }
 
-    .random-btn:hover {
+    .random-btn:hover:not(:disabled) {
       transform: scale(1.05);
       box-shadow: 0 0 28px rgba(229, 193, 88, 0.8);
     }
 
-    /* 今日運勢結果展示區 */
-    .fortune-result {
-      display: none;
-      max-width: 720px;
-      margin: 2rem auto 0;
-      padding: 1.8rem;
-      background: linear-gradient(145deg, rgba(38, 22, 84, 0.9), rgba(14, 8, 34, 0.95));
-      border: 1.5px solid var(--gold);
-      border-radius: 16px;
-      gap: 2rem;
-      align-items: center;
-      animation: fadeInPage 0.6s ease;
+    .random-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
-    .fortune-result.show {
+    .reset-btn {
+      padding: 0.75rem 1.8rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      background: rgba(229, 193, 88, 0.12);
+      border: 1.5px solid var(--gold);
+      border-radius: 30px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .reset-btn:hover {
+      background: rgba(229, 193, 88, 0.28);
+    }
+
+    /* 三牌陣卡槽與解牌展示區 */
+    .three-card-spread {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .spread-slot {
+      background: linear-gradient(155deg, rgba(35, 20, 77, 0.9), rgba(13, 7, 32, 0.95));
+      border: 1.5px solid rgba(229, 193, 88, 0.45);
+      border-radius: 16px;
+      padding: 1.4rem;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 390px;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .spread-slot.revealed {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 25px rgba(229, 193, 88, 0.25);
+    }
+
+    .slot-position-tag {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(229, 193, 88, 0.3);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+      width: 100%;
+    }
+
+    .slot-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
       justify-content: center;
+      align-items: center;
+      width: 145px;
+      max-height: 230px;
+      border: 1.5px dashed rgba(229, 193, 88, 0.35);
+      border-radius: 12px;
+      color: #8f82a8;
+      font-size: 0.9rem;
+      padding: 1rem;
+      margin: auto 0;
     }
 
     .drawn-card-visual {
-      width: 165px;
-      height: 265px;
+      width: 145px;
+      height: 230px;
       border-radius: 12px;
       border: 2px solid var(--gold-light);
       background: linear-gradient(160deg, #241652 0%, #0d0821 100%);
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 0 30px rgba(229, 193, 88, 0.45);
-      transition: transform 0.6s ease;
+      box-shadow: 0 0 22px rgba(229, 193, 88, 0.4);
+      margin-bottom: 1rem;
+      animation: fadeInPage 0.5s ease;
     }
 
-    /* 逆位時牌面旋轉180度 */
     .drawn-card-visual.is-reversed .drawn-art-inner {
       transform: rotate(180deg);
     }
@@ -475,21 +609,15 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.5s ease;
-    }
-
-    .fortune-text {
-      flex: 1;
-      min-width: 260px;
     }
 
     .fortune-badge {
       display: inline-block;
-      padding: 0.25rem 0.85rem;
+      padding: 0.2rem 0.75rem;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      margin-bottom: 0.7rem;
+      margin-bottom: 0.45rem;
     }
 
     .badge-upright {
@@ -504,16 +632,17 @@
       border: 1px solid #ffa8a8;
     }
 
-    .fortune-text h4 {
-      font-size: 1.65rem;
+    .slot-card-title {
+      font-size: 1.15rem;
       color: var(--gold-light);
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.5rem;
     }
 
-    .fortune-text p {
-      line-height: 1.8;
-      color: #e6dff5;
-      font-size: 1.02rem;
+    .slot-card-desc {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #dfd7f0;
+      text-align: left;
     }
 
     @keyframes spinSlow {
@@ -539,6 +668,9 @@
 </head>
 <body>
 
+  <!-- 右上角音效開關 -->
+  <button class="audio-toggle-btn" id="audio-toggle-btn">🔇 點擊開啟BGM</button>
+
   <!-- 背景星空粒子畫布 -->
   <canvas id="starfield"></canvas>
 
@@ -550,228 +682,439 @@
     <p class="hero-subtitle">ARCANA MYSTICA · TAROT SANCTUARY</p>
     <h1 class="hero-title">星辰秘境 · 塔羅聖殿</h1>
     <p class="hero-desc">
-      穿梭於夢境與星象的帷幕之間，探索二十二張大阿爾克那的古老智慧。<br>
+      穿梭於夢境與星象的帷幕之間，探索七十八張偉特塔羅的古老智慧。<br>
       凝視命運的倒影，傾聽宇宙為你低語的今日啟示。
     </p>
     <button class="enter-btn" id="enter-btn">歡迎光臨</button>
   </section>
 
-  <!-- ==================== 第二頁：22張大牌介紹與今日占卜 ==================== -->
-  <main id="main-page">
+  <!-- ==================== 第二頁：22張大阿爾克那圖鑑 ==================== -->
+  <main id="page-major" class="inner-page">
     <header class="top-bar">
-      <h2>✦ 星辰秘境 · 大阿爾克那殿堂</h2>
-      <button class="back-btn" id="back-btn">返回首頁</button>
+      <h2>✦ 第二殿 · 22張大阿爾克那</h2>
+      <div class="nav-group">
+        <button class="nav-btn" onclick="navigateTo('landing-page')">返回首頁</button>
+        <button class="nav-btn active" onclick="navigateTo('page-major')">大牌圖鑑 (22張)</button>
+        <button class="nav-btn" onclick="navigateTo('page-minor')">小牌圖鑑 (56張)</button>
+        <button class="nav-btn" onclick="navigateTo('page-divination')">三牌陣占卜測驗</button>
+      </div>
     </header>
 
-    <!-- 上方區塊：22張全數攤開可點擊翻面 -->
     <section>
       <div class="section-header">
-        <h3>【 上篇 · 二十二張大牌圖鑑 】</h3>
-        <p class="tarot-principle">
+        <h3>【 二十二張大牌 · 靈魂原型圖鑑 】</h3>
+        <p>
           塔羅牌並非預知未來的宿命工具，而是透過心理學家榮格提出的<strong>「共時性原理（Synchronicity）」</strong>與<strong>「潛意識投射」</strong>運作——當你靜心專注時，抽出的牌面象徵會像一面鏡子，映照出你內心深處的真實狀態與當下處境的盲點。（點擊任一張牌面即可翻轉查看正逆位解析）
         </p>
       </div>
-      <div class="cards-grid" id="gallery-grid"></div>
+      <div class="cards-grid" id="major-grid"></div>
+      <div class="page-footer-nav">
+        <button class="random-btn" onclick="navigateTo('page-minor')">前往第三頁：探索 56 張小牌 ➔</button>
+      </div>
     </section>
+  </main>
 
-    <div class="divider"></div>
+  <!-- ==================== 第三頁：56張小阿爾克那圖鑑 ==================== -->
+  <main id="page-minor" class="inner-page">
+    <header class="top-bar">
+      <h2>✦ 第三殿 · 56張小阿爾克那</h2>
+      <div class="nav-group">
+        <button class="nav-btn" onclick="navigateTo('landing-page')">返回首頁</button>
+        <button class="nav-btn" onclick="navigateTo('page-major')">大牌圖鑑 (22張)</button>
+        <button class="nav-btn active" onclick="navigateTo('page-minor')">小牌圖鑑 (56張)</button>
+        <button class="nav-btn" onclick="navigateTo('page-divination')">三牌陣占卜測驗</button>
+      </div>
+    </header>
 
-    <!-- 下方區塊：蓋牌隨機抽取測今日運勢 -->
-    <section class="fortune-section">
+    <section>
       <div class="section-header">
-        <h3>【 下篇 · 每日星象運勢占卜 】</h3>
-        <p>靜心默念你今日想詢問的問題，從下方 22 張蓋起的神秘牌陣中任選一張，或點擊隨機抽取</p>
+        <h3>【 五十六張小牌 · 四元素日常境遇 】</h3>
+        <p>
+          小阿爾克那分為<strong>權杖（火／行動）</strong>、<strong>聖杯（水／情感）</strong>、<strong>寶劍（風／思維）</strong>與<strong>錢幣（土／物質）</strong>四大牌組，每組各包含王牌（Ace）至十號牌與四張宮廷牌，細膩描繪日常生活中的具體事件與人際互動。（點擊任一張牌面即可翻轉查看正逆位解析）
+        </p>
       </div>
 
+      <!-- 花色篩選按鈕 -->
+      <div class="suit-filters" id="suit-filters">
+        <button class="suit-btn active" data-suit="all">全部顯示 (56張)</button>
+        <button class="suit-btn" data-suit="wands">🔥 權杖牌組 (14張)</button>
+        <button class="suit-btn" data-suit="cups">💧 聖杯牌組 (14張)</button>
+        <button class="suit-btn" data-suit="swords">⚔️ 寶劍牌組 (14張)</button>
+        <button class="suit-btn" data-suit="pentacles">🪙 錢幣牌組 (14張)</button>
+      </div>
+
+      <div class="cards-grid" id="minor-grid"></div>
+
+      <div class="page-footer-nav">
+        <button class="random-btn" onclick="navigateTo('page-divination')">前往第四頁：進行三牌陣真實占卜 ➔</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 第四頁：真實三牌陣占卜測驗 ==================== -->
+  <main id="page-divination" class="inner-page">
+    <header class="top-bar">
+      <h2>✦ 第四殿 · 78張全牌陣占卜</h2>
+      <div class="nav-group">
+        <button class="nav-btn" onclick="navigateTo('landing-page')">返回首頁</button>
+        <button class="nav-btn" onclick="navigateTo('page-major')">大牌圖鑑 (22張)</button>
+        <button class="nav-btn" onclick="navigateTo('page-minor')">小牌圖鑑 (56張)</button>
+        <button class="nav-btn active" onclick="navigateTo('page-divination')">三牌陣占卜測驗</button>
+      </div>
+    </header>
+
+    <section class="fortune-section">
+      <div class="section-header">
+        <h3>【 聖三角時間流 · 三牌陣占卜 】</h3>
+        <p>
+          以下牌陣已將<strong>全部 78 張塔羅牌</strong>重新洗牌並隨機賦予正逆位。請在心中默念你的問題，依序從牌陣中感應並抽出 <strong>3 張牌</strong>（分別對應<strong>過去根源、現在處境、未來指引</strong>）。
+        </p>
+      </div>
+
+      <div class="spread-status-bar" id="spread-status">
+        🔮 請憑直覺點選第 1 張牌（代表：過去／問題根源）
+      </div>
+
+      <!-- 78張蓋起來的牌陣 -->
       <div class="facedown-deck" id="facedown-deck"></div>
 
       <div class="draw-actions">
-        <button class="random-btn" id="random-draw-btn">✦ 感應命運 · 隨機抽取一張 ✦</button>
+        <button class="random-btn" id="random-draw-btn">✦ 感應命運 · 隨機抽一張 ✦</button>
+        <button class="reset-btn" id="reset-spread-btn">↻ 重新洗牌測驗</button>
       </div>
 
-      <!-- 抽牌結果顯示區 -->
-      <div class="fortune-result" id="fortune-result">
-        <div class="drawn-card-visual" id="drawn-card-visual">
-          <div class="drawn-art-inner" id="drawn-art-inner"></div>
+      <!-- 三牌陣結果展示區 -->
+      <div class="three-card-spread">
+        <div class="spread-slot" id="slot-0">
+          <div class="slot-position-tag">Ⅰ · 過去 / 問題根源</div>
+          <div class="slot-placeholder">等待抽取<br>第 1 張牌</div>
         </div>
-        <div class="fortune-text">
-          <span class="fortune-badge" id="fortune-badge"></span>
-          <h4 id="fortune-card-title"></h4>
-          <p id="fortune-meaning"></p>
+        <div class="spread-slot" id="slot-1">
+          <div class="slot-position-tag">Ⅱ · 現在 / 眼前現況</div>
+          <div class="slot-placeholder">等待抽取<br>第 2 張牌</div>
+        </div>
+        <div class="spread-slot" id="slot-2">
+          <div class="slot-position-tag">Ⅲ · 未來 / 趨勢與建議</div>
+          <div class="slot-placeholder">等待抽取<br>第 3 張牌</div>
         </div>
       </div>
     </section>
   </main>
 
   <script>
-    // 22張大阿爾克那完整資料（含編號、名稱、正位涵義、逆位涵義、SVG圖騰）
-    const TAROT_DATA = [
-      {
-        num: "0", name: "愚者 The Fool",
-        upright: "新的開始、冒險精神、純真無畏、擁抱未知與自由。",
-        reversed: "魯莽衝動、缺乏計畫、逃避責任、過度天真而受挫。",
-        icon: `<circle cx="50" cy="30" r="10" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M30 75 L50 45 L70 75 M38 62 L62 62" stroke="#fff0b3" stroke-width="2.5" fill="none"/><path d="M20 82 Q50 70 80 82" stroke="#e5c158" stroke-width="2" fill="none"/>`
-      },
-      {
-        num: "I", name: "魔術師 The Magician",
-        upright: "創造力爆發、掌握資源、行動力強、心想事成的開端。",
-        reversed: "欺騙隱瞞、才華受阻、缺乏自信、計畫停滯不前。",
-        icon: `<path d="M30 25 C40 15, 60 35, 70 25 C60 15, 40 35, 30 25 Z" stroke="#fff0b3" stroke-width="2.5" fill="none"/><line x1="50" y1="38" x2="50" y2="82" stroke="#e5c158" stroke-width="3"/><circle cx="50" cy="38" r="4" fill="#fff0b3"/>`
-      },
-      {
-        num: "II", name: "女祭司 The High Priestess",
-        upright: "直覺敏銳、內在智慧、保持靜觀、洞察隱藏的真相。",
-        reversed: "情緒壓抑、忽視直覺、秘密曝光、內心陷入迷惘。",
-        icon: `<path d="M55 22 A25 25 0 1 0 55 78 A18 18 0 1 1 55 22 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/><circle cx="42" cy="50" r="5" fill="#e5c158"/>`
-      },
-      {
-        num: "III", name: "皇后 The Empress",
-        upright: "豐盛富足、溫柔包容、藝術靈感、情感與物質的滋養。",
-        reversed: "過度依賴、情緒勒索、揮霍無度、創造力枯竭。",
-        icon: `<circle cx="50" cy="36" r="16" fill="none" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="52" x2="50" y2="82" stroke="#fff0b3" stroke-width="2.5"/><line x1="36" y1="68" x2="64" y2="68" stroke="#fff0b3" stroke-width="2.5"/>`
-      },
-      {
-        num: "IV", name: "皇帝 The Emperor",
-        upright: "權威穩定、理性決策、建立秩序、強大的領導與守護。",
-        reversed: "專制霸道、固執己見、過度控制、缺乏彈性與同理。",
-        icon: `<polygon points="25,65 32,32 50,48 68,32 75,65" fill="none" stroke="#e5c158" stroke-width="2.5"/><line x1="25" y1="74" x2="75" y2="74" stroke="#fff0b3" stroke-width="2.5"/>`
-      },
-      {
-        num: "V", name: "教皇 The Hierophant",
-        upright: "傳統規範、精神指引、學習傳承、尋求值得信賴的建議。",
-        reversed: "打破常規、盲目從眾、思想僵化、對權威產生質疑。",
-        icon: `<line x1="50" y1="18" x2="50" y2="82" stroke="#e5c158" stroke-width="2.5"/><line x1="32" y1="32" x2="68" y2="32" stroke="#fff0b3" stroke-width="2.5"/><line x1="26" y1="48" x2="74" y2="48" stroke="#fff0b3" stroke-width="2.5"/><line x1="36" y1="64" x2="64" y2="64" stroke="#fff0b3" stroke-width="2.5"/>`
-      },
-      {
-        num: "VI", name: "戀人 The Lovers",
-        upright: "真摯情感、和諧共鳴、重要抉擇、價值觀契合的關係。",
-        reversed: "關係失衡、逃避選擇、溝通不良、感情出現裂痕。",
-        icon: `<path d="M50 76 C20 56, 20 28, 38 28 C46 28, 50 36, 50 36 C50 36, 54 28, 62 28 C80 28, 80 56, 50 76 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/>`
-      },
-      {
-        num: "VII", name: "戰車 The Chariot",
-        upright: "意志堅定、克服障礙、全力衝刺、憑藉自律贏得勝利。",
-        reversed: "失去方向、情緒失控、急躁冒進、內在衝突導致停滯。",
-        icon: `<polygon points="50,20 76,72 24,72" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="36" cy="76" r="6" stroke="#fff0b3" stroke-width="2" fill="none"/><circle cx="64" cy="76" r="6" stroke="#fff0b3" stroke-width="2" fill="none"/>`
-      },
-      {
-        num: "VIII", name: "力量 Strength",
-        upright: "以柔克剛、內在勇氣、耐心馴服恐懼、溫柔而堅定的力量。",
-        reversed: "自我懷疑、軟弱退縮、被情緒吞噬、缺乏耐心與信心。",
-        icon: `<circle cx="50" cy="52" r="22" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M36 22 C43 15, 57 29, 64 22 C57 15, 43 29, 36 22 Z" stroke="#fff0b3" stroke-width="2" fill="none"/>`
-      },
-      {
-        num: "IX", name: "隱者 The Hermit",
-        upright: "向內探索、獨處沉思、尋求真理、智慧之燈照亮前路。",
-        reversed: "孤僻封閉、逃避社交、過度多疑、迷失在自我執念中。",
-        icon: `<polygon points="50,22 66,46 50,70 34,46" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="46" r="6" fill="#fff0b3"/>`
-      },
-      {
-        num: "X", name: "命運之輪 Wheel of Fortune",
-        upright: "幸運轉折、順應時勢、契機降臨、命運正朝有利方向轉動。",
-        reversed: "突發變數、時運不濟、抗拒改變、陷入重複的困境。",
-        icon: `<circle cx="50" cy="50" r="28" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff0b3" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#e5c158" stroke-width="1.8"/><line x1="22" y1="50" x2="78" y2="50" stroke="#e5c158" stroke-width="1.8"/>`
-      },
-      {
-        num: "XI", name: "正義 Justice",
-        upright: "公平客觀、因果平衡、理性判斷、做出誠實且負責的決定。",
-        reversed: "偏見不公、逃避責任、猶豫不決、因私心導致失衡。",
-        icon: `<line x1="50" y1="22" x2="50" y2="78" stroke="#e5c158" stroke-width="2.5"/><line x1="24" y1="36" x2="76" y2="36" stroke="#fff0b3" stroke-width="2.5"/><polygon points="24,36 16,54 32,54" fill="none" stroke="#e5c158" stroke-width="2"/><polygon points="76,36 68,54 84,54" fill="none" stroke="#e5c158" stroke-width="2"/>`
-      },
-      {
-        num: "XII", name: "倒吊人 The Hanged Man",
-        upright: "換位思考、暫停等待、甘願奉獻、從不同視角獲得頓悟。",
-        reversed: "無謂犧牲、鑽牛角尖、拖延逃避、不願放下執著。",
-        icon: `<line x1="25" y1="24" x2="75" y2="24" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="24" x2="50" y2="55" stroke="#fff0b3" stroke-width="2.5"/><polygon points="50,76 34,52 66,52" fill="none" stroke="#e5c158" stroke-width="2.5"/>`
-      },
-      {
-        num: "XIII", name: "死神 Death",
-        upright: "結束與重生、徹底蛻變、告別過去、為新生命騰出空間。",
-        reversed: "抗拒結束、沉溺過去、恐懼改變、痛苦的拉扯與停滯。",
-        icon: `<path d="M28 65 Q35 25 74 28 Q52 38 45 65" fill="none" stroke="#fff0b3" stroke-width="2.5"/><line x1="45" y1="22" x2="45" y2="80" stroke="#e5c158" stroke-width="2.5"/>`
-      },
-      {
-        num: "XIV", name: "節制 Temperance",
-        upright: "調和平衡、耐心溝通、情緒穩定、將不同元素融合昇華。",
-        reversed: "失衡極端、缺乏耐性、溝通不良、內心焦躁難以平靜。",
-        icon: `<polygon points="50,24 68,52 32,52" fill="none" stroke="#e5c158" stroke-width="2.2"/><polygon points="50,76 68,48 32,48" fill="none" stroke="#fff0b3" stroke-width="2.2"/>`
-      },
-      {
-        num: "XV", name: "惡魔 The Devil",
-        upright: "欲望誘惑、物質執著、看清束縛自己的枷鎖、直面陰影。",
-        reversed: "掙脫束縛、覺醒解放、戒除壞習慣、重獲心靈自由。",
-        icon: `<polygon points="50,76 24,30 76,30" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M35 30 L28 18 M65 30 L72 18" stroke="#fff0b3" stroke-width="2.5"/>`
-      },
-      {
-        num: "XVI", name: "高塔 The Tower",
-        upright: "突如其來的劇變、打破虛假表象、震撼後的覺醒與重建。",
-        reversed: "勉強維持現狀、延遲危機、害怕崩塌、內在累積壓力。",
-        icon: `<rect x="36" y="34" width="28" height="44" fill="none" stroke="#e5c158" stroke-width="2.5"/><polyline points="58,18 46,36 56,36 44,54" fill="none" stroke="#fff0b3" stroke-width="2.5"/>`
-      },
-      {
-        num: "XVII", name: "星星 The Star",
-        upright: "希望曙光、心靈療癒、靈感湧現、對未來充滿平靜與信心。",
-        reversed: "信心動搖、感到失望、缺乏靈感、暫時看不見方向。",
-        icon: `<polygon points="50,18 57,40 80,40 61,54 68,76 50,62 32,76 39,54 20,40 43,40" fill="none" stroke="#fff0b3" stroke-width="2.2"/>`
-      },
-      {
-        num: "XVIII", name: "月亮 The Moon",
-        upright: "潛意識浮現、夢境啟示、感受敏銳、在迷霧中傾聽內心。",
-        reversed: "迷霧散去、看清謊言、克服內心恐懼、情緒逐漸明朗。",
-        icon: `<path d="M58 22 A26 26 0 1 0 58 78 A20 20 0 1 1 58 22 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/><path d="M22 76 Q36 70 50 76 T78 76" fill="none" stroke="#e5c158" stroke-width="2"/>`
-      },
-      {
-        num: "XIX", name: "太陽 The Sun",
-        upright: "光明喜悅、成功榮耀、充滿活力、坦誠相待與純粹的幸福。",
-        reversed: "暫時受阻、過度樂觀、缺乏熱情、光芒被短暫烏雲遮蔽。",
-        icon: `<circle cx="50" cy="50" r="16" fill="none" stroke="#fff0b3" stroke-width="2.5"/><line x1="50" y1="20" x2="50" y2="28" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="72" x2="50" y2="80" stroke="#e5c158" stroke-width="2.5"/><line x1="20" y1="50" x2="28" y2="50" stroke="#e5c158" stroke-width="2.5"/><line x1="72" y1="50" x2="80" y2="50" stroke="#e5c158" stroke-width="2.5"/><line x1="29" y1="29" x2="35" y2="35" stroke="#e5c158" stroke-width="2.5"/><line x1="65" y1="65" x2="71" y2="71" stroke="#e5c158" stroke-width="2.5"/><line x1="71" y1="29" x2="65" y2="35" stroke="#e5c158" stroke-width="2.5"/><line x1="35" y1="65" x2="29" y2="71" stroke="#e5c158" stroke-width="2.5"/>`
-      },
-      {
-        num: "XX", name: "審判 Judgement",
-        upright: "內在覺醒、回應召喚、過去付出得到回報、迎向新階段。",
-        reversed: "自我懷疑、錯失良機、逃避檢視過去、猶豫不決。",
-        icon: `<polygon points="30,36 70,24 70,56 30,44" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M35 66 Q50 56 65 66" fill="none" stroke="#fff0b3" stroke-width="2.5"/>`
-      },
-      {
-        num: "XXI", name: "世界 The World",
-        upright: "圓滿達成、目標實現、和諧統一、一段旅程的輝煌完成。",
-        reversed: "尚未完工、缺乏收尾、停滯在最後一步、需要重新整合。",
-        icon: `<ellipse cx="50" cy="50" rx="22" ry="30" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="50" r="10" fill="none" stroke="#fff0b3" stroke-width="2"/>`
+    // ================= 神秘音效系統（Web Audio API） =================
+    class MysticSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+        this.bgmStarted = false;
+        this.bgmGain = null;
+        this.chordTimer = null;
       }
+
+      tryAutoStart() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().then(() => {
+            if (!this.bgmStarted && !this.isMuted) this.startMysticBGM();
+            this.updateButtonUI();
+          }).catch(() => this.updateButtonUI());
+        } else if (this.ctx.state === "running") {
+          if (!this.bgmStarted && !this.isMuted) this.startMysticBGM();
+          this.updateButtonUI();
+        }
+      }
+
+      updateButtonUI() {
+        const btn = document.getElementById("audio-toggle-btn");
+        if (!btn) return;
+        const isActuallyPlaying = this.ctx && this.ctx.state === "running" && !this.isMuted;
+        btn.textContent = isActuallyPlaying ? "🔊 神秘BGM：播放中" : "🔇 點擊開啟BGM";
+      }
+
+      startMysticBGM() {
+        if (this.bgmStarted || !this.ctx || this.ctx.state !== "running") return;
+        this.bgmStarted = true;
+
+        this.bgmGain = this.ctx.createGain();
+        this.bgmGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        this.bgmGain.gain.exponentialRampToValueAtTime(0.15, this.ctx.currentTime + 2.0);
+        this.bgmGain.connect(this.ctx.destination);
+
+        const drone = this.ctx.createOscillator();
+        const droneFilter = this.ctx.createBiquadFilter();
+        drone.type = "sine";
+        drone.frequency.value = 73.42;
+        droneFilter.type = "lowpass";
+        droneFilter.frequency.value = 260;
+        drone.connect(droneFilter);
+        droneFilter.connect(this.bgmGain);
+        drone.start();
+
+        const chords = [
+          [293.66, 349.23, 440.00, 523.25],
+          [233.08, 349.23, 440.00, 523.25],
+          [196.00, 293.66, 349.23, 440.00],
+          [220.00, 293.66, 329.63, 440.00]
+        ];
+        let step = 0;
+
+        const playPadChord = () => {
+          if (!this.ctx || this.isMuted || this.ctx.state !== "running") return;
+          const now = this.ctx.currentTime;
+          const freqs = chords[step % chords.length];
+          step++;
+
+          freqs.forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const noteGain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+            noteGain.gain.setValueAtTime(0.0001, now);
+            noteGain.gain.linearRampToValueAtTime(0.065, now + 1.6);
+            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+            osc.connect(noteGain);
+            noteGain.connect(this.bgmGain);
+            osc.start(now);
+            osc.stop(now + 5.4);
+          });
+        };
+
+        playPadChord();
+        this.chordTimer = setInterval(playPadChord, 4800);
+      }
+
+      playFlipSound() {
+        this.tryAutoStart();
+        if (this.isMuted || !this.ctx || this.ctx.state !== "running") return;
+
+        const now = this.ctx.currentTime;
+        const duration = 0.22;
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(750, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + duration);
+        filter.Q.value = 1.8;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playDrawCardSound() {
+        this.tryAutoStart();
+        if (this.isMuted || !this.ctx || this.ctx.state !== "running") return;
+
+        this.playFlipSound();
+        const now = this.ctx.currentTime;
+        const notes = [587.33, 698.46, 880.00, 1046.50, 1318.51];
+
+        notes.forEach((freq, idx) => {
+          const startTime = now + 0.08 + idx * 0.075;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.linearRampToValueAtTime(0.16, startTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.95);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 1.0);
+        });
+      }
+
+      toggleMute() {
+        this.tryAutoStart();
+        this.isMuted = !this.isMuted;
+        if (this.bgmGain && this.ctx) {
+          const now = this.ctx.currentTime;
+          this.bgmGain.gain.cancelScheduledValues(now);
+          this.bgmGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : 0.15, now, 0.2);
+        }
+        this.updateButtonUI();
+      }
+    }
+
+    const soundFX = new MysticSoundEngine();
+    window.addEventListener("DOMContentLoaded", () => soundFX.tryAutoStart());
+    window.addEventListener("load", () => soundFX.tryAutoStart());
+    ["pointerdown", "keydown", "touchstart", "mousemove"].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        if (!soundFX.bgmStarted && !soundFX.isMuted) soundFX.tryAutoStart();
+      }, { once: true });
+    });
+
+    document.getElementById("audio-toggle-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundFX.toggleMute();
+    });
+
+    // ================= 22張大阿爾克那資料 =================
+    const MAJOR_ARCANA = [
+      { num: "0", name: "愚者 The Fool", upright: "新的開始、冒險精神、純真無畏、擁抱未知與自由。", reversed: "魯莽衝動、缺乏計畫、逃避責任、過度天真而受挫。", icon: `<circle cx="50" cy="30" r="10" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M30 75 L50 45 L70 75 M38 62 L62 62" stroke="#fff0b3" stroke-width="2.5" fill="none"/><path d="M20 82 Q50 70 80 82" stroke="#e5c158" stroke-width="2" fill="none"/>` },
+      { num: "I", name: "魔術師 The Magician", upright: "創造力爆發、掌握資源、行動力強、心想事成的開端。", reversed: "欺騙隱瞞、才華受阻、缺乏自信、計畫停滯不前。", icon: `<path d="M30 25 C40 15, 60 35, 70 25 C60 15, 40 35, 30 25 Z" stroke="#fff0b3" stroke-width="2.5" fill="none"/><line x1="50" y1="38" x2="50" y2="82" stroke="#e5c158" stroke-width="3"/><circle cx="50" cy="38" r="4" fill="#fff0b3"/>` },
+      { num: "II", name: "女祭司 The High Priestess", upright: "直覺敏銳、內在智慧、保持靜觀、洞察隱藏的真相。", reversed: "情緒壓抑、忽視直覺、秘密曝光、內心陷入迷惘。", icon: `<path d="M55 22 A25 25 0 1 0 55 78 A18 18 0 1 1 55 22 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/><circle cx="42" cy="50" r="5" fill="#e5c158"/>` },
+      { num: "III", name: "皇后 The Empress", upright: "豐盛富足、溫柔包容、藝術靈感、情感與物質的滋養。", reversed: "過度依賴、情緒勒索、揮霍無度、創造力枯竭。", icon: `<circle cx="50" cy="36" r="16" fill="none" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="52" x2="50" y2="82" stroke="#fff0b3" stroke-width="2.5"/><line x1="36" y1="68" x2="64" y2="68" stroke="#fff0b3" stroke-width="2.5"/>` },
+      { num: "IV", name: "皇帝 The Emperor", upright: "權威穩定、理性決策、建立秩序、強大的領導與守護。", reversed: "專制霸道、固執己見、過度控制、缺乏彈性與同理。", icon: `<polygon points="25,65 32,32 50,48 68,32 75,65" fill="none" stroke="#e5c158" stroke-width="2.5"/><line x1="25" y1="74" x2="75" y2="74" stroke="#fff0b3" stroke-width="2.5"/>` },
+      { num: "V", name: "教皇 The Hierophant", upright: "傳統規範、精神指引、學習傳承、尋求值得信賴的建議。", reversed: "打破常規、盲目從眾、思想僵化、對權威產生質疑。", icon: `<line x1="50" y1="18" x2="50" y2="82" stroke="#e5c158" stroke-width="2.5"/><line x1="32" y1="32" x2="68" y2="32" stroke="#fff0b3" stroke-width="2.5"/><line x1="26" y1="48" x2="74" y2="48" stroke="#fff0b3" stroke-width="2.5"/><line x1="36" y1="64" x2="64" y2="64" stroke="#fff0b3" stroke-width="2.5"/>` },
+      { num: "VI", name: "戀人 The Lovers", upright: "真摯情感、和諧共鳴、重要抉擇、價值觀契合的關係。", reversed: "關係失衡、逃避選擇、溝通不良、感情出現裂痕。", icon: `<path d="M50 76 C20 56, 20 28, 38 28 C46 28, 50 36, 50 36 C50 36, 54 28, 62 28 C80 28, 80 56, 50 76 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/>` },
+      { num: "VII", name: "戰車 The Chariot", upright: "意志堅定、克服障礙、全力衝刺、憑藉自律贏得勝利。", reversed: "失去方向、情緒失控、急躁冒進、內在衝突導致停滯。", icon: `<polygon points="50,20 76,72 24,72" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="36" cy="76" r="6" stroke="#fff0b3" stroke-width="2" fill="none"/><circle cx="64" cy="76" r="6" stroke="#fff0b3" stroke-width="2" fill="none"/>` },
+      { num: "VIII", name: "力量 Strength", upright: "以柔克剛、內在勇氣、耐心馴服恐懼、溫柔而堅定的力量。", reversed: "自我懷疑、軟弱退縮、被情緒吞噬、缺乏耐心與信心。", icon: `<circle cx="50" cy="52" r="22" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M36 22 C43 15, 57 29, 64 22 C57 15, 43 29, 36 22 Z" stroke="#fff0b3" stroke-width="2" fill="none"/>` },
+      { num: "IX", name: "隱者 The Hermit", upright: "向內探索、獨處沉思、尋求真理、智慧之燈照亮前路。", reversed: "孤僻封閉、逃避社交、過度多疑、迷失在自我執念中。", icon: `<polygon points="50,22 66,46 50,70 34,46" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="46" r="6" fill="#fff0b3"/>` },
+      { num: "X", name: "命運之輪 Wheel of Fortune", upright: "幸運轉折、順應時勢、契機降臨、命運正朝有利方向轉動。", reversed: "突發變數、時運不濟、抗拒改變、陷入重複的困境。", icon: `<circle cx="50" cy="50" r="28" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff0b3" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#e5c158" stroke-width="1.8"/><line x1="22" y1="50" x2="78" y2="50" stroke="#e5c158" stroke-width="1.8"/>` },
+      { num: "XI", name: "正義 Justice", upright: "公平客觀、因果平衡、理性判斷、做出誠實且負責的決定。", reversed: "偏見不公、逃避責任、猶豫不決、因私心導致失衡。", icon: `<line x1="50" y1="22" x2="50" y2="78" stroke="#e5c158" stroke-width="2.5"/><line x1="24" y1="36" x2="76" y2="36" stroke="#fff0b3" stroke-width="2.5"/><polygon points="24,36 16,54 32,54" fill="none" stroke="#e5c158" stroke-width="2"/><polygon points="76,36 68,54 84,54" fill="none" stroke="#e5c158" stroke-width="2"/>` },
+      { num: "XII", name: "倒吊人 The Hanged Man", upright: "換位思考、暫停等待、甘願奉獻、從不同視角獲得頓悟。", reversed: "無謂犧牲、鑽牛角尖、拖延逃避、不願放下執著。", icon: `<line x1="25" y1="24" x2="75" y2="24" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="24" x2="50" y2="55" stroke="#fff0b3" stroke-width="2.5"/><polygon points="50,76 34,52 66,52" fill="none" stroke="#e5c158" stroke-width="2.5"/>` },
+      { num: "XIII", name: "死神 Death", upright: "結束與重生、徹底蛻變、告別過去、為新生命騰出空間。", reversed: "抗拒結束、沉溺過去、恐懼改變、痛苦的拉扯與停滯。", icon: `<path d="M28 65 Q35 25 74 28 Q52 38 45 65" fill="none" stroke="#fff0b3" stroke-width="2.5"/><line x1="45" y1="22" x2="45" y2="80" stroke="#e5c158" stroke-width="2.5"/>` },
+      { num: "XIV", name: "節制 Temperance", upright: "調和平衡、耐心溝通、情緒穩定、將不同元素融合昇華。", reversed: "失衡極端、缺乏耐性、溝通不良、內心焦躁難以平靜。", icon: `<polygon points="50,24 68,52 32,52" fill="none" stroke="#e5c158" stroke-width="2.2"/><polygon points="50,76 68,48 32,48" fill="none" stroke="#fff0b3" stroke-width="2.2"/>` },
+      { num: "XV", name: "惡魔 The Devil", upright: "欲望誘惑、物質執著、看清束縛自己的枷鎖、直面陰影。", reversed: "掙脫束縛、覺醒解放、戒除壞習慣、重獲心靈自由。", icon: `<polygon points="50,76 24,30 76,30" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M35 30 L28 18 M65 30 L72 18" stroke="#fff0b3" stroke-width="2.5"/>` },
+      { num: "XVI", name: "高塔 The Tower", upright: "突如其來的劇變、打破虛假表象、震撼後的覺醒與重建。", reversed: "勉強維持現狀、延遲危機、害怕崩塌、內在累積壓力。", icon: `<rect x="36" y="34" width="28" height="44" fill="none" stroke="#e5c158" stroke-width="2.5"/><polyline points="58,18 46,36 56,36 44,54" fill="none" stroke="#fff0b3" stroke-width="2.5"/>` },
+      { num: "XVII", name: "星星 The Star", upright: "希望曙光、心靈療癒、靈感湧現、對未來充滿平靜與信心。", reversed: "信心動搖、感到失望、缺乏靈感、暫時看不見方向。", icon: `<polygon points="50,18 57,40 80,40 61,54 68,76 50,62 32,76 39,54 20,40 43,40" fill="none" stroke="#fff0b3" stroke-width="2.2"/>` },
+      { num: "XVIII", name: "月亮 The Moon", upright: "潛意識浮現、夢境啟示、感受敏銳、在迷霧中傾聽內心。", reversed: "迷霧散去、看清謊言、克服內心恐懼、情緒逐漸明朗。", icon: `<path d="M58 22 A26 26 0 1 0 58 78 A20 20 0 1 1 58 22 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/><path d="M22 76 Q36 70 50 76 T78 76" fill="none" stroke="#e5c158" stroke-width="2"/>` },
+      { num: "XIX", name: "太陽 The Sun", upright: "光明喜悅、成功榮耀、充滿活力、坦誠相待與純粹的幸福。", reversed: "暫時受阻、過度樂觀、缺乏熱情、光芒被短暫烏雲遮蔽。", icon: `<circle cx="50" cy="50" r="16" fill="none" stroke="#fff0b3" stroke-width="2.5"/><line x1="50" y1="20" x2="50" y2="28" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="72" x2="50" y2="80" stroke="#e5c158" stroke-width="2.5"/><line x1="20" y1="50" x2="28" y2="50" stroke="#e5c158" stroke-width="2.5"/><line x1="72" y1="50" x2="80" y2="50" stroke="#e5c158" stroke-width="2.5"/><line x1="29" y1="29" x2="35" y2="35" stroke="#e5c158" stroke-width="2.5"/><line x1="65" y1="65" x2="71" y2="71" stroke="#e5c158" stroke-width="2.5"/><line x1="71" y1="29" x2="65" y2="35" stroke="#e5c158" stroke-width="2.5"/><line x1="35" y1="65" x2="29" y2="71" stroke="#e5c158" stroke-width="2.5"/>` },
+      { num: "XX", name: "審判 Judgement", upright: "內在覺醒、回應召喚、過去付出得到回報、迎向新階段。", reversed: "自我懷疑、錯失良機、逃避檢視過去、猶豫不決。", icon: `<polygon points="30,36 70,24 70,56 30,44" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M35 66 Q50 56 65 66" fill="none" stroke="#fff0b3" stroke-width="2.5"/>` },
+      { num: "XXI", name: "世界 The World", upright: "圓滿達成、目標實現、和諧統一、一段旅程的輝煌完成。", reversed: "尚未完工、缺乏收尾、停滯在最後一步、需要重新整合。", icon: `<ellipse cx="50" cy="50" rx="22" ry="30" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="50" r="10" fill="none" stroke="#fff0b3" stroke-width="2"/>` }
     ];
 
-    // 1. 頁面切換邏輯（點擊「歡迎光臨」進入第二頁）
-    const landingPage = document.getElementById("landing-page");
-    const mainPage = document.getElementById("main-page");
-    const enterBtn = document.getElementById("enter-btn");
-    const backBtn = document.getElementById("back-btn");
+    // ================= 56張小阿爾克那完整資料 =================
+    const SUIT_ICONS = {
+      wands: `<line x1="50" y1="18" x2="50" y2="82" stroke="#e5c158" stroke-width="3"/><path d="M50 32 Q64 24 62 38 Q56 42 50 38 M50 52 Q36 44 38 58 Q44 62 50 58" fill="none" stroke="#fff0b3" stroke-width="2.2"/>`,
+      cups: `<path d="M30 28 H70 L64 52 Q50 64 36 52 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/><line x1="50" y1="58" x2="50" y2="78" stroke="#e5c158" stroke-width="2.5"/><line x1="34" y1="78" x2="66" y2="78" stroke="#e5c158" stroke-width="2.5"/>`,
+      swords: `<line x1="50" y1="16" x2="50" y2="82" stroke="#fff0b3" stroke-width="2.8"/><line x1="30" y1="64" x2="70" y2="64" stroke="#e5c158" stroke-width="3"/><polygon points="50,14 45,24 55,24" fill="#fff0b3"/>`,
+      pentacles: `<circle cx="50" cy="50" r="26" fill="none" stroke="#e5c158" stroke-width="2.5"/><polygon points="50,26 56,43 74,43 60,54 65,71 50,60 35,71 40,54 26,43 44,43" fill="none" stroke="#fff0b3" stroke-width="1.8"/>`
+    };
 
-    enterBtn.addEventListener("click", () => {
-      landingPage.classList.add("fade-out");
+    const MINOR_ARCANA = [
+      // 權杖 Wands (14張)
+      { suit: "wands", num: "Wands I", name: "權杖王牌 Ace of Wands", upright: "熱情點燃、新計畫啟動、創造力與行動能量湧現。", reversed: "動力不足、計畫延宕、靈感枯竭或方向迷失。" },
+      { suit: "wands", num: "Wands II", name: "權杖二 Two of Wands", upright: "遠見規劃、站在十字路口做決定、準備跨出舒適圈。", reversed: "猶豫不決、害怕未知風險、計畫停留在空想階段。" },
+      { suit: "wands", num: "Wands III", name: "權杖三 Three of Wands", upright: "拓展版圖、合作契機、耐心等待努力開花結果。", reversed: "進度延遲、團隊溝通落差、對未來發展感到失望。" },
+      { suit: "wands", num: "Wands IV", name: "權杖四 Four of Wands", upright: "歡慶時刻、階段性成功、和諧穩固的歸屬感。", reversed: "內部不和、慶祝推遲、表面和諧但內在缺乏安全感。" },
+      { suit: "wands", num: "Wands V", name: "權杖五 Five of Wands", upright: "良性競爭、意見碰撞、在混亂中激發成長與磨練。", reversed: "無謂爭執、逃避衝突、內耗嚴重導致效率低落。" },
+      { suit: "wands", num: "Wands VI", name: "權杖六 Six of Wands", upright: "凱旋榮耀、獲得肯定與讚賞、自信心大幅提升。", reversed: "驕傲自滿、失去支持、期望落空或延遲獲得認可。" },
+      { suit: "wands", num: "Wands VII", name: "權杖七 Seven of Wands", upright: "堅守立場、勇敢迎戰挑戰、在壓力下展現韌性。", reversed: "感到不堪重負、退縮妥協、防禦心過重而孤立。" },
+      { suit: "wands", num: "Wands VIII", name: "權杖八 Eight of Wands", upright: "迅速進展、好消息傳來、行動與溝通順暢無阻。", reversed: "急躁出錯、行程受阻、訊息誤解導致混亂。" },
+      { suit: "wands", num: "Wands IX", name: "權杖九 Nine of Wands", upright: "堅持到底、歷經考驗後的防備、距離終點只差一步。", reversed: "精疲力竭、過度多疑、拒絕外界協助而苦撐。" },
+      { suit: "wands", num: "Wands X", name: "權杖十 Ten of Wands", upright: "肩負重任、全力以赴承擔壓力、接近完成前的考驗。", reversed: "壓力過載、學會放下包袱、過度攬責導致崩潰。" },
+      { suit: "wands", num: "Wands Page", name: "權杖侍者 Page of Wands", upright: "充滿好奇心、帶來新消息、熱情探索新領域。", reversed: "三分鐘熱度、行事魯莽、缺乏耐心與具體方向。" },
+      { suit: "wands", num: "Wands Knight", name: "權杖騎士 Knight of Wands", upright: "果敢衝鋒、熱情洋溢、充滿冒險精神與執行力。", reversed: "衝動易怒、半途而廢、缺乏深思熟慮的行動。" },
+      { suit: "wands", num: "Wands Queen", name: "權杖王后 Queen of Wands", upright: "自信魅力、獨立自主、溫暖鼓舞他人的領導力。", reversed: "妒忌心強、情緒化、過度強勢或自我中心。" },
+      { suit: "wands", num: "Wands King", name: "權杖國王 King of Wands", upright: "遠見卓識、果斷領導、將宏大願景化為現實的魄力。", reversed: "專橫暴躁、剛愎自用、對他人缺乏耐性與包容。" },
+
+      // 聖杯 Cups (14張)
+      { suit: "cups", num: "Cups I", name: "聖杯王牌 Ace of Cups", upright: "新戀情萌芽、心靈充滿喜悅、直覺與愛的豐沛流動。", reversed: "情感壓抑、愛意受阻、內心空虛或情緒失落。" },
+      { suit: "cups", num: "Cups II", name: "聖杯二 Two of Cups", upright: "心靈契合、雙向奔赴的愛、真誠平等的合作夥伴。", reversed: "關係失衡、溝通誤會、感情出現疏離或裂痕。" },
+      { suit: "cups", num: "Cups III", name: "聖杯三 Three of Cups", upright: "摯友相聚、歡樂慶祝、團隊合作帶來豐碩喜悅。", reversed: "過度放縱、社交疲乏、小團體流言或感情第三者。" },
+      { suit: "cups", num: "Cups IV", name: "聖杯四 Four of Cups", upright: "內省沉思、對現狀感到倦怠、忽略眼前遞來的新機會。", reversed: "走出低潮、重新敞開心扉、覺察並把握新契機。" },
+      { suit: "cups", num: "Cups V", name: "聖杯五 Five of Cups", upright: "沉浸在失落與遺憾中、只看見失去卻忽略仍擁有的希望。", reversed: "接納過去、走出悲傷陰霾、重新找回前行的力量。" },
+      { suit: "cups", num: "Cups VI", name: "聖杯六 Six of Cups", upright: "美好回憶、純真善意、舊友重逢或來自過去的溫暖。", reversed: "沉溺過往、逃避長大、不願面對當下的現實責任。" },
+      { suit: "cups", num: "Cups VII", name: "聖杯七 Seven of Cups", upright: "充滿想像與多元選擇、需分辨虛幻誘惑與真實渴望。", reversed: "看清現實、打破幻想、從迷惘中聚焦真正重要的事。" },
+      { suit: "cups", num: "Cups VIII", name: "聖杯八 Eight of Cups", upright: "勇敢告別不再滿足的現狀、踏上追尋更高意義的旅程。", reversed: "猶豫不決、害怕改變、明知不適合卻仍勉強停留。" },
+      { suit: "cups", num: "Cups IX", name: "聖杯九 Nine of Cups", upright: "願望成真、內心滿足愉悅、享受努力帶來的豐碩果實。", reversed: "表面風光卻內心空虛、貪婪不知足或過度自滿。" },
+      { suit: "cups", num: "Cups X", name: "聖杯十 Ten of Cups", upright: "幸福圓滿、家庭與人際和諧、長久穩定的情感歸宿。", reversed: "家庭失和、價值觀衝突、理想與現實之間產生落差。" },
+      { suit: "cups", num: "Cups Page", name: "聖杯侍者 Page of Cups", upright: "浪漫靈感、溫柔體貼、帶來令人欣喜的情感消息。", reversed: "多愁善感、逃避現實、情緒不成熟或過度幻想。" },
+      { suit: "cups", num: "Cups Knight", name: "聖杯騎士 Knight of Cups", upright: "浪漫追求、追隨內心理想、充滿藝術氣息的行動。", reversed: "不切實際、情緒反覆、容易受誘惑或承諾難以兌現。" },
+      { suit: "cups", num: "Cups Queen", name: "聖杯王后 Queen of Cups", upright: "溫柔共情、敏銳直覺、給予他人無條件的理解與療癒。", reversed: "情緒泛濫、過度敏感、忽略自我界線而身心俱疲。" },
+      { suit: "cups", num: "Cups King", name: "聖杯國王 King of Cups", upright: "情緒成熟穩重、寬容大度、兼具理性與同理心的智慧。", reversed: "情緒壓抑冷漠、操弄他人感受、內心波動難以平復。" },
+
+      // 寶劍 Swords (14張)
+      { suit: "swords", num: "Swords I", name: "寶劍王牌 Ace of Swords", upright: "思緒清晰、突破迷霧、理智決斷與真理的勝利。", reversed: "思維混亂、溝通受阻、錯誤判斷或言語帶來傷害。" },
+      { suit: "swords", num: "Swords II", name: "寶劍二 Two of Swords", upright: "陷入僵局、逃避面對真相、在兩難之間保持防備平衡。", reversed: "打破僵局、看清事實、被迫做出延宕已久的決定。" },
+      { suit: "swords", num: "Swords III", name: "寶劍三 Three of Swords", upright: "心碎失落、面對殘酷真相、經歷痛苦後的釋放與成長。", reversed: "傷痛逐漸癒合、放下怨恨、學習從悲傷中重新站起。" },
+      { suit: "swords", num: "Swords IV", name: "寶劍四 Four of Swords", upright: "暫時休養、靜心冥想、從壓力與紛擾中抽離恢復能量。", reversed: "被迫休息、過度勞累、結束休整準備重新面對挑戰。" },
+      { suit: "swords", num: "Swords V", name: "寶劍五 Five of Swords", upright: "贏了爭執卻失去人心、自私計較導致關係兩敗俱傷。", reversed: "願意和解、放下無謂的勝負執念、從衝突中吸取教訓。" },
+      { suit: "swords", num: "Swords VI", name: "寶劍六 Six of Swords", upright: "離開動盪水域、平靜過渡期、帶著經驗走向更安穩的彼岸。", reversed: "難以放下過去包袱、過渡期受阻、問題仍未徹底解決。" },
+      { suit: "swords", num: "Swords VII", name: "寶劍七 Seven of Swords", upright: "運用策略與機智、暗中行事、需留意誠信與隱藏風險。", reversed: "秘密揭曉、良心發現、放棄投機取巧改走坦蕩之路。" },
+      { suit: "swords", num: "Swords VIII", name: "寶劍八 Eight of Swords", upright: "自我設限、被負面思維困住、其實只要睜眼就能找到出口。", reversed: "解除思想束縛、重獲自由視角、勇敢掙脫無力感。" },
+      { suit: "swords", num: "Swords IX", name: "寶劍九 Nine of Swords", upright: "深夜焦慮、過度擔憂與自責、恐懼往往來自內心的放大。", reversed: "走出夢魘、尋求傾訴與幫助、最黑暗的時刻即將過去。" },
+      { suit: "swords", num: "Swords X", name: "寶劍十 Ten of Swords", upright: "徹底結束、觸底反彈、最壞的情況已過迎來黎明曙光。", reversed: "痛苦延續、抗拒接受結局、需要時間徹底療癒重生。" },
+      { suit: "swords", num: "Swords Page", name: "寶劍侍者 Page of Swords", upright: "思維敏捷、求知若渴、保持警覺並善於收集資訊。", reversed: "言語尖銳、散播流言、思慮過度卻缺乏實際行動。" },
+      { suit: "swords", num: "Swords Knight", name: "寶劍騎士 Knight of Swords", upright: "果斷迅捷、直奔目標、以銳利邏輯全力突破難關。", reversed: "急躁魯莽、言語傷人、不顧後果地橫衝直撞。" },
+      { suit: "swords", num: "Swords Queen", name: "寶劍王后 Queen of Swords", upright: "獨立理性、洞察力強、客觀公正且界線分明的智慧。", reversed: "冷酷刻薄、過度批判、因過去傷痛而封閉心門。" },
+      { suit: "swords", num: "Swords King", name: "寶劍國王 King of Swords", upright: "權威專業、邏輯嚴謹、以公正客觀的原則做出決策。", reversed: "冷血專斷、濫用權力、缺乏人情味與彈性。" },
+
+      // 錢幣 Pentacles (14張)
+      { suit: "pentacles", num: "Pentacles I", name: "錢幣王牌 Ace of Pentacles", upright: "實質好運降臨、財務與事業新契機、穩健踏實的開端。", reversed: "錯失良機、財務規劃不周、投資回報延遲。" },
+      { suit: "pentacles", num: "Pentacles II", name: "錢幣二 Two of Pentacles", upright: "靈活調度資源、在多重任務與生活節奏間保持平衡。", reversed: "手忙腳亂、財務失衡、過度承擔導致顧此失彼。" },
+      { suit: "pentacles", num: "Pentacles III", name: "錢幣三 Three of Pentacles", upright: "團隊協作、專業技能獲得賞識、腳踏實地打造作品。", reversed: "溝通不順、缺乏團隊默契、工作品質未達預期。" },
+      { suit: "pentacles", num: "Pentacles IV", name: "錢幣四 Four of Pentacles", upright: "穩固積蓄、重視安全感、謹慎守護現有資源與成果。", reversed: "過度吝嗇執著、害怕失去而停滯、或突然揮霍無度。" },
+      { suit: "pentacles", num: "Pentacles V", name: "錢幣五 Five of Pentacles", upright: "物質或心靈的匱乏感、暫時陷入低潮、記得向外界求助。", reversed: "困境好轉、重拾信心、走出孤立並獲得實質支援。" },
+      { suit: "pentacles", num: "Pentacles VI", name: "錢幣六 Six of Pentacles", upright: "慷慨分享、施與受的平衡、獲得貴人資助或幫助他人。", reversed: "附帶條件的施捨、關係不對等、財務分配不公。" },
+      { suit: "pentacles", num: "Pentacles VII", name: "錢幣七 Seven of Pentacles", upright: "耐心耕耘、檢視階段性成果、思考長遠投資與調整方向。", reversed: "急功近利、付出的努力未見回報、感到焦慮與懷疑。" },
+      { suit: "pentacles", num: "Pentacles VIII", name: "錢幣八 Eight of Pentacles", upright: "專注精進、匠人精神、透過持續練習累積紮實實力。", reversed: "敷衍了事、缺乏熱情、陷入機械式重複而忽略品質。" },
+      { suit: "pentacles", num: "Pentacles IX", name: "錢幣九 Nine of Pentacles", upright: "獨立自主、享受努力換來的富足與優雅生活品質。", reversed: "過度依賴他人、財務不穩、表面光鮮卻缺乏內在踏實感。" },
+      { suit: "pentacles", num: "Pentacles X", name: "錢幣十 Ten of Pentacles", upright: "長遠豐盛、家族與事業根基穩固、傳承與圓滿成就。", reversed: "家庭財務紛爭、根基動搖、過度重視物質而忽略情感。" },
+      { suit: "pentacles", num: "Pentacles Page", name: "錢幣侍者 Page of Pentacles", upright: "務實學習、設定具體目標、踏出穩健成長的第一步。", reversed: "缺乏專注力、拖延懶散、只空想卻不願腳踏實地執行。" },
+      { suit: "pentacles", num: "Pentacles Knight", name: "錢幣騎士 Knight of Pentacles", upright: "勤奮可靠、按部就班、以驚人毅力完成每一項承諾。", reversed: "墨守成規、固執不知變通、進度過於緩慢停滯。" },
+      { suit: "pentacles", num: "Pentacles Queen", name: "錢幣王后 Queen of Pentacles", upright: "溫暖務實、善於照顧自己與他人、創造富足安穩的環境。", reversed: "過度操心、忽略自我需求、或因物質焦慮失去安全感。" },
+      { suit: "pentacles", num: "Pentacles King", name: "錢幣國王 King of Pentacles", upright: "事業有成、穩健理財、值得信賴的豐盛與務實領袖。", reversed: "貪婪固執、唯利是圖、過度保守而錯失創新機會。" }
+    ].map(card => ({
+      ...card,
+      icon: SUIT_ICONS[card.suit]
+    }));
+
+    // 合併全部 78 張塔羅牌供第四頁占卜使用
+    const FULL_DECK_78 = [...MAJOR_ARCANA, ...MINOR_ARCANA];
+
+    // ================= 1. 四頁導覽切換系統 =================
+    const allPages = ["landing-page", "page-major", "page-minor", "page-divination"];
+
+    function navigateTo(targetId) {
+      soundFX.tryAutoStart();
+      soundFX.playFlipSound();
+
+      allPages.forEach(id => {
+        const el = document.getElementById(id);
+        if (id === targetId) {
+          el.style.display = (id === "landing-page") ? "flex" : "block";
+          if (id === "landing-page") {
+            requestAnimationFrame(() => el.classList.remove("fade-out"));
+          }
+        } else {
+          el.style.display = "none";
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 第一頁「歡迎光臨」按鈕進入第二頁
+    document.getElementById("enter-btn").addEventListener("click", () => {
+      soundFX.tryAutoStart();
+      soundFX.playDrawCardSound();
+      const landing = document.getElementById("landing-page");
+      landing.classList.add("fade-out");
       setTimeout(() => {
-        landingPage.style.display = "none";
-        mainPage.style.display = "block";
+        landing.style.display = "none";
+        document.getElementById("page-major").style.display = "block";
         window.scrollTo({ top: 0, behavior: "smooth" });
       }, 650);
     });
 
-    backBtn.addEventListener("click", () => {
-      mainPage.style.display = "none";
-      landingPage.style.display = "flex";
-      requestAnimationFrame(() => {
-        landingPage.classList.remove("fade-out");
-      });
-    });
-
-    // 2. 渲染上方區塊：22張全數攤開（可點擊翻轉正反面）
-    const galleryGrid = document.getElementById("gallery-grid");
-
-    TAROT_DATA.forEach((card) => {
+    // ================= 2. 渲染卡牌卡片元件函數（第二頁與第三頁共用） =================
+    function createTarotCardElement(card) {
       const cardEl = document.createElement("div");
       cardEl.className = "tarot-card";
       cardEl.innerHTML = `
         <div class="tarot-card-inner">
-          <!-- 正面：圖片與牌名 -->
           <div class="card-face card-front">
             <div class="card-numeral">${card.num}</div>
             <div class="card-art">
@@ -779,9 +1122,8 @@
             </div>
             <div class="card-name-zh">${card.name.split(" ")[0]}</div>
           </div>
-          <!-- 背面：正位與逆位涵義 -->
           <div class="card-face card-back-meaning">
-            <div class="meaning-title">${card.num} · ${card.name.split(" ")[0]}</div>
+            <div class="meaning-title">${card.name.split(" ")[0]}</div>
             <div class="meaning-box">
               <span class="upright-label">▲ 正位涵義</span>
               <p>${card.upright}</p>
@@ -794,79 +1136,155 @@
         </div>
       `;
 
-      // 點擊翻面
       cardEl.addEventListener("click", () => {
+        soundFX.playFlipSound();
         cardEl.classList.toggle("flipped");
       });
 
-      galleryGrid.appendChild(cardEl);
+      return cardEl;
+    }
+
+    // 渲染第二頁：22張大牌
+    const majorGrid = document.getElementById("major-grid");
+    MAJOR_ARCANA.forEach(card => {
+      majorGrid.appendChild(createTarotCardElement(card));
     });
 
-    // 3. 渲染下方區塊：22張蓋起來的牌陣（測今日運勢）
-    const facedownDeck = document.getElementById("facedown-deck");
+    // 渲染第三頁：56張小牌（支援花色篩選）
+    const minorGrid = document.getElementById("minor-grid");
+    function renderMinorCards(filterSuit = "all") {
+      minorGrid.innerHTML = "";
+      const filtered = filterSuit === "all"
+        ? MINOR_ARCANA
+        : MINOR_ARCANA.filter(c => c.suit === filterSuit);
+      filtered.forEach(card => {
+        minorGrid.appendChild(createTarotCardElement(card));
+      });
+    }
+    renderMinorCards("all");
+
+    document.querySelectorAll(".suit-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        soundFX.playFlipSound();
+        document.querySelectorAll(".suit-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMinorCards(btn.dataset.suit);
+      });
+    });
+
+    // ================= 3. 第四頁：真實三牌陣占卜系統（78張洗牌抽取3張） =================
+    const facedownDeckEl = document.getElementById("facedown-deck");
     const randomDrawBtn = document.getElementById("random-draw-btn");
-    const fortuneResult = document.getElementById("fortune-result");
-    const drawnCardVisual = document.getElementById("drawn-card-visual");
-    const drawnArtInner = document.getElementById("drawn-art-inner");
-    const fortuneBadge = document.getElementById("fortune-badge");
-    const fortuneCardTitle = document.getElementById("fortune-card-title");
-    const fortuneMeaning = document.getElementById("fortune-meaning");
+    const resetSpreadBtn = document.getElementById("reset-spread-btn");
+    const spreadStatusEl = document.getElementById("spread-status");
 
-    // 洗牌函數
-    function getRandomFortune(selectedIndex = null) {
-      // 移除先前選取高亮
-      document.querySelectorAll(".facedown-card").forEach(el => el.classList.remove("selected"));
+    const POSITION_LABELS = [
+      { title: "Ⅰ · 過去 / 問題根源", nextPrompt: "🔮 請憑直覺點選第 2 張牌（代表：現在／眼前現況）" },
+      { title: "Ⅱ · 現在 / 眼前現況", nextPrompt: "🔮 請憑直覺點選第 3 張牌（代表：未來／趨勢與建議）" },
+      { title: "Ⅲ · 未來 / 趨勢與建議", nextPrompt: "✨ 三牌陣占卜完成！請細細品味宇宙給你的完整啟示" }
+    ];
 
-      // 決定選中的牌背視覺
-      const deckCards = document.querySelectorAll(".facedown-card");
-      const visualPick = selectedIndex !== null ? selectedIndex : Math.floor(Math.random() * 22);
-      if (deckCards[visualPick]) {
-        deckCards[visualPick].classList.add("selected");
+    let shuffledDeck = [];
+    let drawnCount = 0;
+
+    // Fisher-Yates 真實洗牌演算法（同時隨機決定每張牌的正逆位）
+    function initDivinationDeck() {
+      drawnCount = 0;
+      randomDrawBtn.disabled = false;
+      spreadStatusEl.textContent = "🔮 請憑直覺點選第 1 張牌（代表：過去／問題根源）";
+
+      // 重置三個卡槽外觀
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        slot.classList.remove("revealed");
+        slot.innerHTML = `
+          <div class="slot-position-tag">${POSITION_LABELS[i].title}</div>
+          <div class="slot-placeholder">等待抽取<br>第 ${i + 1} 張牌</div>
+        `;
       }
 
-      // 隨機抽取一張大阿爾克那與正逆位
-      const card = TAROT_DATA[Math.floor(Math.random() * TAROT_DATA.length)];
-      const isUpright = Math.random() < 0.5;
+      // 複製 78 張牌並洗牌
+      shuffledDeck = FULL_DECK_78.map(card => ({
+        ...card,
+        isUpright: Math.random() < 0.5
+      }));
 
-      // 更新抽牌結果視覺
-      drawnCardVisual.classList.toggle("is-reversed", !isUpright);
-      drawnArtInner.innerHTML = `
-        <div class="card-numeral" style="font-size: 0.95rem;">${card.num}</div>
-        <div class="card-art">
-          <svg viewBox="0 0 100 100" style="width: 96px; height: 96px;">${card.icon}</svg>
+      for (let i = shuffledDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledDeck[i], shuffledDeck[j]] = [shuffledDeck[j], shuffledDeck[i]];
+      }
+
+      // 重新渲染 78 張蓋起的牌
+      facedownDeckEl.innerHTML = "";
+      shuffledDeck.forEach((cardObj, index) => {
+        const cardBtn = document.createElement("div");
+        cardBtn.className = "facedown-card";
+        cardBtn.dataset.index = index;
+        cardBtn.title = `第 ${index + 1} 張蓋起的塔羅牌`;
+        cardBtn.addEventListener("click", () => pickCardFromDeck(index, cardBtn));
+        facedownDeckEl.appendChild(cardBtn);
+      });
+    }
+
+    function pickCardFromDeck(deckIndex, cardElement) {
+      if (drawnCount >= 3 || cardElement.classList.contains("picked")) return;
+
+      soundFX.playDrawCardSound();
+      cardElement.classList.add("picked");
+
+      const chosenCard = shuffledDeck[deckIndex];
+      const slotIndex = drawnCount;
+      const slotEl = document.getElementById(`slot-${slotIndex}`);
+
+      slotEl.classList.add("revealed");
+      const badgeClass = chosenCard.isUpright ? "badge-upright" : "badge-reversed";
+      const badgeText = chosenCard.isUpright ? "▲ 正位" : "▼ 逆位";
+      const meaningText = chosenCard.isUpright ? chosenCard.upright : chosenCard.reversed;
+
+      slotEl.innerHTML = `
+        <div class="slot-position-tag">${POSITION_LABELS[slotIndex].title}</div>
+        <div class="drawn-card-visual ${chosenCard.isUpright ? "" : "is-reversed"}">
+          <div class="drawn-art-inner">
+            <div class="card-numeral">${chosenCard.num}</div>
+            <div class="card-art">
+              <svg viewBox="0 0 100 100">${chosenCard.icon}</svg>
+            </div>
+            <div class="card-name-zh">${chosenCard.name.split(" ")[0]}</div>
+          </div>
         </div>
-        <div class="card-name-zh" style="font-size: 1.05rem;">${card.name.split(" ")[0]}</div>
+        <span class="fortune-badge ${badgeClass}">${badgeText}</span>
+        <h4 class="slot-card-title">${chosenCard.name}</h4>
+        <p class="slot-card-desc">${meaningText}</p>
       `;
 
-      if (isUpright) {
-        fortuneBadge.className = "fortune-badge badge-upright";
-        fortuneBadge.textContent = "✦ 今日抽牌結果：正位";
-        fortuneCardTitle.textContent = `${card.num} · ${card.name}（正位）`;
-        fortuneMeaning.textContent = `今日星象指引：${card.upright} 保持敞開的心胸迎接今日的流動，你將能順勢掌握關鍵契機。`;
-      } else {
-        fortuneBadge.className = "fortune-badge badge-reversed";
-        fortuneBadge.textContent = "✦ 今日抽牌結果：逆位";
-        fortuneCardTitle.textContent = `${card.num} · ${card.name}（逆位）`;
-        fortuneMeaning.textContent = `今日星象提醒：${card.reversed} 逆位並非厄運，而是宇宙溫柔地提醒你放慢腳步、重新調整內在節奏。`;
+      spreadStatusEl.textContent = POSITION_LABELS[slotIndex].nextPrompt;
+      drawnCount++;
+
+      if (drawnCount === 3) {
+        randomDrawBtn.disabled = true;
+        slotEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
-
-      fortuneResult.classList.add("show");
-      fortuneResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    // 生成 22 張蓋起來的牌
-    for (let i = 0; i < 22; i++) {
-      const hiddenCard = document.createElement("div");
-      hiddenCard.className = "facedown-card";
-      hiddenCard.title = `第 ${i + 1} 張神秘牌`;
-      hiddenCard.addEventListener("click", () => getRandomFortune(i));
-      facedownDeck.appendChild(hiddenCard);
-    }
+    // 隨機感應抽一張（從尚未被抽走的牌中隨機挑選）
+    randomDrawBtn.addEventListener("click", () => {
+      if (drawnCount >= 3) return;
+      const availableCards = Array.from(document.querySelectorAll(".facedown-card:not(.picked)"));
+      if (availableCards.length === 0) return;
+      const randomEl = availableCards[Math.floor(Math.random() * availableCards.length)];
+      pickCardFromDeck(Number(randomEl.dataset.index), randomEl);
+    });
 
-    // 隨機抽取按鈕
-    randomDrawBtn.addEventListener("click", () => getRandomFortune());
+    // 重新洗牌按鈕
+    resetSpreadBtn.addEventListener("click", () => {
+      soundFX.playFlipSound();
+      initDivinationDeck();
+    });
 
-    // 4. 背景虛幻星塵動畫
+    // 初始化第四頁牌陣
+    initDivinationDeck();
+
+    // ================= 4. 背景虛幻星塵動畫 =================
     const canvas = document.getElementById("starfield");
     const ctx = canvas.getContext("2d");
     let stars = [];
