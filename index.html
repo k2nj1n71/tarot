@@ -211,6 +211,13 @@
     .section-header p {
       color: #c5badb;
       font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0.6rem auto 0;
+      line-height: 1.75;
+    }
+
+    .section-header p strong {
+      color: var(--gold-light);
     }
 
     /* 上方區塊：22張全數攤開網格 */
@@ -560,7 +567,9 @@
     <section>
       <div class="section-header">
         <h3>【 上篇 · 二十二張大牌圖鑑 】</h3>
-        <p>點擊任一張塔羅牌即可翻轉牌面，查看該牌「正位」與「逆位」的深層涵義</p>
+        <p class="tarot-principle">
+          塔羅牌並非預知未來的宿命工具，而是透過心理學家榮格提出的<strong>「共時性原理（Synchronicity）」</strong>與<strong>「潛意識投射」</strong>運作——當你靜心專注時，抽出的牌面象徵會像一面鏡子，映照出你內心深處的真實狀態與當下處境的盲點。（點擊任一張牌面即可翻轉查看正逆位解析）
+        </p>
       </div>
       <div class="cards-grid" id="gallery-grid"></div>
     </section>
