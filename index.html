@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神秘星象館 · 22張大阿爾克那塔羅牌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #070514;
+      --bg-purple: #160c33;
+      --gold: #e5c158;
+      --gold-light: #fff0b3;
+      --gold-dark: #9e7b22;
+      --text-light: #f3eee1;
+      --card-w: 145px;
+      --card-h: 235px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Serif TC', serif;
+      background: radial-gradient(circle at 50% 20%, #24134d 0%, var(--bg-purple) 45%, var(--bg-deep) 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 背景星塵粒子畫布 */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ================= 第一頁：虛幻華麗首頁 ================= */
+    #landing-page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(circle at center, rgba(229, 193, 88, 0.12) 0%, transparent 65%);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #landing-page.fade-out {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    /* 華麗魔法陣光環 */
+    .magic-circle {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .magic-circle::before,
+    .magic-circle::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(229, 193, 88, 0.45);
+      box-shadow: 0 0 25px rgba(229, 193, 88, 0.3), inset 0 0 25px rgba(168, 118, 255, 0.3);
+    }
+
+    .magic-circle::before {
+      animation: spinSlow 28s linear infinite;
+      border-style: dashed;
+    }
+
+    .magic-circle::after {
+      inset: 16px;
+      animation: spinReverse 20s linear infinite;
+    }
+
+    .magic-symbol {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 4rem;
+      color: var(--gold-light);
+      text-shadow: 0 0 20px var(--gold), 0 0 40px #9d65ff;
+      animation: pulseGlow 3.5s ease-in-out infinite;
+    }
+
+    .hero-subtitle {
+      letter-spacing: 0.35em;
+      font-size: 0.95rem;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff5cc 0%, var(--gold) 50%, #c8962e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(229, 193, 88, 0.35));
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.12em;
+    }
+
+    .hero-desc {
+      max-width: 540px;
+      line-height: 1.8;
+      color: #d6cde8;
+      font-size: 1.05rem;
+      margin-bottom: 2.8rem;
+    }
+
+    /* 歡迎光臨按鈕 */
+    .enter-btn {
+      position: relative;
+      padding: 1rem 3.4rem;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: #1a1033;
+      background: linear-gradient(135deg, #fff2b2 0%, var(--gold) 50%, #b88924 100%);
+      border: 2px solid var(--gold-light);
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(229, 193, 88, 0.55), 0 0 60px rgba(145, 92, 255, 0.35);
+      transition: all 0.35s ease;
+      overflow: hidden;
+    }
+
+    .enter-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 35px rgba(255, 240, 179, 0.85), 0 0 80px rgba(168, 118, 255, 0.6);
+    }
+
+    .enter-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ================= 第二頁：塔羅牌圖鑑與每日占卜 ================= */
+    #main-page {
+      position: relative;
+      z-index: 1;
+      display: none;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+      animation: fadeInPage 0.9s ease forwards;
+    }
+
+    header.top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(229, 193, 88, 0.25);
+      padding-bottom: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    header.top-bar h2 {
+      color: var(--gold);
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .back-btn {
+      background: rgba(229, 193, 88, 0.12);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 0.45rem 1.1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      background: var(--gold);
+      color: #140b2e;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .section-header h3 {
+      font-size: 1.85rem;
+      color: var(--gold-light);
+      text-shadow: 0 0 12px rgba(229, 193, 88, 0.4);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .section-header p {
+      color: #c5badb;
+      font-size: 0.98rem;
+    }
+
+    /* 上方區塊：22張全數攤開網格 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
+      gap: 1.4rem;
+      justify-items: center;
+      margin-bottom: 4.5rem;
+    }
+
+    /* 3D 翻牌容器 */
+    .tarot-card {
+      width: var(--card-w);
+      height: var(--card-h);
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .tarot-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .tarot-card.flipped .tarot-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 12px rgba(229, 193, 88, 0.2);
+      overflow: hidden;
+    }
+
+    /* 卡牌正面（圖片與牌名） */
+    .card-front {
+      background: linear-gradient(160deg, #1f1442 0%, #0d0821 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .tarot-card:hover .card-front {
+      box-shadow: 0 10px 25px rgba(229, 193, 88, 0.45);
+    }
+
+    .card-numeral {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.78rem;
+      color: var(--gold);
+      text-align: center;
+      letter-spacing: 0.12em;
+    }
+
+    .card-art {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      border-radius: 8px;
+      background: radial-gradient(circle, rgba(229, 193, 88, 0.14) 0%, rgba(12, 7, 30, 0.9) 85%);
+    }
+
+    .card-art svg {
+      width: 78px;
+      height: 78px;
+      filter: drop-shadow(0 0 8px rgba(229, 193, 88, 0.5));
+    }
+
+    .card-name-zh {
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    /* 卡牌背面（正位與逆位涵義） */
+    .card-back-meaning {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, #271754 0%, #110929 100%);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      line-height: 1.42;
+      text-align: left;
+    }
+
+    .meaning-title {
+      text-align: center;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(229, 193, 88, 0.35);
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+    }
+
+    .meaning-box span {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .upright-label {
+      color: #8ce99a;
+    }
+
+    .reversed-label {
+      color: #ffa8a8;
+    }
+
+    /* 分隔線 */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 2rem 0 4rem;
+      opacity: 0.5;
+    }
+
+    /* ================= 下方區塊：今日運勢隨機抽牌 ================= */
+    .fortune-section {
+      background: rgba(18, 10, 44, 0.75);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      border-radius: 20px;
+      padding: 2.5rem 1.5rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 22張蓋起來的牌陣 */
+    .facedown-deck {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 1.8rem auto 2rem;
+      max-width: 1050px;
+    }
+
+    .facedown-card {
+      width: 78px;
+      height: 126px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      background:
+        radial-gradient(circle at center, rgba(229, 193, 88, 0.25) 0%, transparent 60%),
+        repeating-linear-gradient(45deg, #1b0f40 0px, #1b0f40 6px, #261659 6px, #261659 12px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .facedown-card::after {
+      content: "✦";
+      color: var(--gold);
+      font-size: 1.35rem;
+      text-shadow: 0 0 8px var(--gold);
+    }
+
+    .facedown-card:hover {
+      transform: translateY(-10px) scale(1.06);
+      box-shadow: 0 10px 22px rgba(229, 193, 88, 0.55);
+      z-index: 2;
+    }
+
+    .facedown-card.selected {
+      border-color: #fff;
+      box-shadow: 0 0 25px var(--gold-light);
+      transform: translateY(-12px) scale(1.08);
+    }
+
+    .draw-actions {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .random-btn {
+      padding: 0.75rem 2rem;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #160c33;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(229, 193, 88, 0.45);
+      transition: 0.3s;
+    }
+
+    .random-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 28px rgba(229, 193, 88, 0.8);
+    }
+
+    /* 今日運勢結果展示區 */
+    .fortune-result {
+      display: none;
+      max-width: 720px;
+      margin: 2rem auto 0;
+      padding: 1.8rem;
+      background: linear-gradient(145deg, rgba(38, 22, 84, 0.9), rgba(14, 8, 34, 0.95));
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      gap: 2rem;
+      align-items: center;
+      animation: fadeInPage 0.6s ease;
+    }
+
+    .fortune-result.show {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .drawn-card-visual {
+      width: 165px;
+      height: 265px;
+      border-radius: 12px;
+      border: 2px solid var(--gold-light);
+      background: linear-gradient(160deg, #241652 0%, #0d0821 100%);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 0 30px rgba(229, 193, 88, 0.45);
+      transition: transform 0.6s ease;
+    }
+
+    /* 逆位時牌面旋轉180度 */
+    .drawn-card-visual.is-reversed .drawn-art-inner {
+      transform: rotate(180deg);
+    }
+
+    .drawn-art-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.5s ease;
+    }
+
+    .fortune-text {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .fortune-badge {
+      display: inline-block;
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    .badge-upright {
+      background: rgba(140, 233, 154, 0.2);
+      color: #8ce99a;
+      border: 1px solid #8ce99a;
+    }
+
+    .badge-reversed {
+      background: rgba(255, 168, 168, 0.2);
+      color: #ffa8a8;
+      border: 1px solid #ffa8a8;
+    }
+
+    .fortune-text h4 {
+      font-size: 1.65rem;
+      color: var(--gold-light);
+      margin-bottom: 0.8rem;
+    }
+
+    .fortune-text p {
+      line-height: 1.8;
+      color: #e6dff5;
+      font-size: 1.02rem;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes fadeInPage {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景星空粒子畫布 -->
+  <canvas id="starfield"></canvas>
+
+  <!-- ==================== 第一頁：虛幻華麗首頁 ==================== -->
+  <section id="landing-page">
+    <div class="magic-circle">
+      <div class="magic-symbol">✧</div>
+    </div>
+    <p class="hero-subtitle">ARCANA MYSTICA · TAROT SANCTUARY</p>
+    <h1 class="hero-title">星辰秘境 · 塔羅聖殿</h1>
+    <p class="hero-desc">
+      穿梭於夢境與星象的帷幕之間，探索二十二張大阿爾克那的古老智慧。<br>
+      凝視命運的倒影，傾聽宇宙為你低語的今日啟示。
+    </p>
+    <button class="enter-btn" id="enter-btn">歡迎光臨</button>
+  </section>
+
+  <!-- ==================== 第二頁：22張大牌介紹與今日占卜 ==================== -->
+  <main id="main-page">
+    <header class="top-bar">
+      <h2>✦ 星辰秘境 · 大阿爾克那殿堂</h2>
+      <button class="back-btn" id="back-btn">返回首頁</button>
+    </header>
+
+    <!-- 上方區塊：22張全數攤開可點擊翻面 -->
+    <section>
+      <div class="section-header">
+        <h3>【 上篇 · 二十二張大牌圖鑑 】</h3>
+        <p>點擊任一張塔羅牌即可翻轉牌面，查看該牌「正位」與「逆位」的深層涵義</p>
+      </div>
+      <div class="cards-grid" id="gallery-grid"></div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- 下方區塊：蓋牌隨機抽取測今日運勢 -->
+    <section class="fortune-section">
+      <div class="section-header">
+        <h3>【 下篇 · 每日星象運勢占卜 】</h3>
+        <p>靜心默念你今日想詢問的問題，從下方 22 張蓋起的神秘牌陣中任選一張，或點擊隨機抽取</p>
+      </div>
+
+      <div class="facedown-deck" id="facedown-deck"></div>
+
+      <div class="draw-actions">
+        <button class="random-btn" id="random-draw-btn">✦ 感應命運 · 隨機抽取一張 ✦</button>
+      </div>
+
+      <!-- 抽牌結果顯示區 -->
+      <div class="fortune-result" id="fortune-result">
+        <div class="drawn-card-visual" id="drawn-card-visual">
+          <div class="drawn-art-inner" id="drawn-art-inner"></div>
+        </div>
+        <div class="fortune-text">
+          <span class="fortune-badge" id="fortune-badge"></span>
+          <h4 id="fortune-card-title"></h4>
+          <p id="fortune-meaning"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 22張大阿爾克那完整資料（含編號、名稱、正位涵義、逆位涵義、SVG圖騰）
+    const TAROT_DATA = [
+      {
+        num: "0", name: "愚者 The Fool",
+        upright: "新的開始、冒險精神、純真無畏、擁抱未知與自由。",
+        reversed: "魯莽衝動、缺乏計畫、逃避責任、過度天真而受挫。",
+        icon: `<circle cx="50" cy="30" r="10" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M30 75 L50 45 L70 75 M38 62 L62 62" stroke="#fff0b3" stroke-width="2.5" fill="none"/><path d="M20 82 Q50 70 80 82" stroke="#e5c158" stroke-width="2" fill="none"/>`
+      },
+      {
+        num: "I", name: "魔術師 The Magician",
+        upright: "創造力爆發、掌握資源、行動力強、心想事成的開端。",
+        reversed: "欺騙隱瞞、才華受阻、缺乏自信、計畫停滯不前。",
+        icon: `<path d="M30 25 C40 15, 60 35, 70 25 C60 15, 40 35, 30 25 Z" stroke="#fff0b3" stroke-width="2.5" fill="none"/><line x1="50" y1="38" x2="50" y2="82" stroke="#e5c158" stroke-width="3"/><circle cx="50" cy="38" r="4" fill="#fff0b3"/>`
+      },
+      {
+        num: "II", name: "女祭司 The High Priestess",
+        upright: "直覺敏銳、內在智慧、保持靜觀、洞察隱藏的真相。",
+        reversed: "情緒壓抑、忽視直覺、秘密曝光、內心陷入迷惘。",
+        icon: `<path d="M55 22 A25 25 0 1 0 55 78 A18 18 0 1 1 55 22 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/><circle cx="42" cy="50" r="5" fill="#e5c158"/>`
+      },
+      {
+        num: "III", name: "皇后 The Empress",
+        upright: "豐盛富足、溫柔包容、藝術靈感、情感與物質的滋養。",
+        reversed: "過度依賴、情緒勒索、揮霍無度、創造力枯竭。",
+        icon: `<circle cx="50" cy="36" r="16" fill="none" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="52" x2="50" y2="82" stroke="#fff0b3" stroke-width="2.5"/><line x1="36" y1="68" x2="64" y2="68" stroke="#fff0b3" stroke-width="2.5"/>`
+      },
+      {
+        num: "IV", name: "皇帝 The Emperor",
+        upright: "權威穩定、理性決策、建立秩序、強大的領導與守護。",
+        reversed: "專制霸道、固執己見、過度控制、缺乏彈性與同理。",
+        icon: `<polygon points="25,65 32,32 50,48 68,32 75,65" fill="none" stroke="#e5c158" stroke-width="2.5"/><line x1="25" y1="74" x2="75" y2="74" stroke="#fff0b3" stroke-width="2.5"/>`
+      },
+      {
+        num: "V", name: "教皇 The Hierophant",
+        upright: "傳統規範、精神指引、學習傳承、尋求值得信賴的建議。",
+        reversed: "打破常規、盲目從眾、思想僵化、對權威產生質疑。",
+        icon: `<line x1="50" y1="18" x2="50" y2="82" stroke="#e5c158" stroke-width="2.5"/><line x1="32" y1="32" x2="68" y2="32" stroke="#fff0b3" stroke-width="2.5"/><line x1="26" y1="48" x2="74" y2="48" stroke="#fff0b3" stroke-width="2.5"/><line x1="36" y1="64" x2="64" y2="64" stroke="#fff0b3" stroke-width="2.5"/>`
+      },
+      {
+        num: "VI", name: "戀人 The Lovers",
+        upright: "真摯情感、和諧共鳴、重要抉擇、價值觀契合的關係。",
+        reversed: "關係失衡、逃避選擇、溝通不良、感情出現裂痕。",
+        icon: `<path d="M50 76 C20 56, 20 28, 38 28 C46 28, 50 36, 50 36 C50 36, 54 28, 62 28 C80 28, 80 56, 50 76 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/>`
+      },
+      {
+        num: "VII", name: "戰車 The Chariot",
+        upright: "意志堅定、克服障礙、全力衝刺、憑藉自律贏得勝利。",
+        reversed: "失去方向、情緒失控、急躁冒進、內在衝突導致停滯。",
+        icon: `<polygon points="50,20 76,72 24,72" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="36" cy="76" r="6" stroke="#fff0b3" stroke-width="2" fill="none"/><circle cx="64" cy="76" r="6" stroke="#fff0b3" stroke-width="2" fill="none"/>`
+      },
+      {
+        num: "VIII", name: "力量 Strength",
+        upright: "以柔克剛、內在勇氣、耐心馴服恐懼、溫柔而堅定的力量。",
+        reversed: "自我懷疑、軟弱退縮、被情緒吞噬、缺乏耐心與信心。",
+        icon: `<circle cx="50" cy="52" r="22" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M36 22 C43 15, 57 29, 64 22 C57 15, 43 29, 36 22 Z" stroke="#fff0b3" stroke-width="2" fill="none"/>`
+      },
+      {
+        num: "IX", name: "隱者 The Hermit",
+        upright: "向內探索、獨處沉思、尋求真理、智慧之燈照亮前路。",
+        reversed: "孤僻封閉、逃避社交、過度多疑、迷失在自我執念中。",
+        icon: `<polygon points="50,22 66,46 50,70 34,46" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="46" r="6" fill="#fff0b3"/>`
+      },
+      {
+        num: "X", name: "命運之輪 Wheel of Fortune",
+        upright: "幸運轉折、順應時勢、契機降臨、命運正朝有利方向轉動。",
+        reversed: "突發變數、時運不濟、抗拒改變、陷入重複的困境。",
+        icon: `<circle cx="50" cy="50" r="28" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff0b3" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#e5c158" stroke-width="1.8"/><line x1="22" y1="50" x2="78" y2="50" stroke="#e5c158" stroke-width="1.8"/>`
+      },
+      {
+        num: "XI", name: "正義 Justice",
+        upright: "公平客觀、因果平衡、理性判斷、做出誠實且負責的決定。",
+        reversed: "偏見不公、逃避責任、猶豫不決、因私心導致失衡。",
+        icon: `<line x1="50" y1="22" x2="50" y2="78" stroke="#e5c158" stroke-width="2.5"/><line x1="24" y1="36" x2="76" y2="36" stroke="#fff0b3" stroke-width="2.5"/><polygon points="24,36 16,54 32,54" fill="none" stroke="#e5c158" stroke-width="2"/><polygon points="76,36 68,54 84,54" fill="none" stroke="#e5c158" stroke-width="2"/>`
+      },
+      {
+        num: "XII", name: "倒吊人 The Hanged Man",
+        upright: "換位思考、暫停等待、甘願奉獻、從不同視角獲得頓悟。",
+        reversed: "無謂犧牲、鑽牛角尖、拖延逃避、不願放下執著。",
+        icon: `<line x1="25" y1="24" x2="75" y2="24" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="24" x2="50" y2="55" stroke="#fff0b3" stroke-width="2.5"/><polygon points="50,76 34,52 66,52" fill="none" stroke="#e5c158" stroke-width="2.5"/>`
+      },
+      {
+        num: "XIII", name: "死神 Death",
+        upright: "結束與重生、徹底蛻變、告別過去、為新生命騰出空間。",
+        reversed: "抗拒結束、沉溺過去、恐懼改變、痛苦的拉扯與停滯。",
+        icon: `<path d="M28 65 Q35 25 74 28 Q52 38 45 65" fill="none" stroke="#fff0b3" stroke-width="2.5"/><line x1="45" y1="22" x2="45" y2="80" stroke="#e5c158" stroke-width="2.5"/>`
+      },
+      {
+        num: "XIV", name: "節制 Temperance",
+        upright: "調和平衡、耐心溝通、情緒穩定、將不同元素融合昇華。",
+        reversed: "失衡極端、缺乏耐性、溝通不良、內心焦躁難以平靜。",
+        icon: `<polygon points="50,24 68,52 32,52" fill="none" stroke="#e5c158" stroke-width="2.2"/><polygon points="50,76 68,48 32,48" fill="none" stroke="#fff0b3" stroke-width="2.2"/>`
+      },
+      {
+        num: "XV", name: "惡魔 The Devil",
+        upright: "欲望誘惑、物質執著、看清束縛自己的枷鎖、直面陰影。",
+        reversed: "掙脫束縛、覺醒解放、戒除壞習慣、重獲心靈自由。",
+        icon: `<polygon points="50,76 24,30 76,30" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M35 30 L28 18 M65 30 L72 18" stroke="#fff0b3" stroke-width="2.5"/>`
+      },
+      {
+        num: "XVI", name: "高塔 The Tower",
+        upright: "突如其來的劇變、打破虛假表象、震撼後的覺醒與重建。",
+        reversed: "勉強維持現狀、延遲危機、害怕崩塌、內在累積壓力。",
+        icon: `<rect x="36" y="34" width="28" height="44" fill="none" stroke="#e5c158" stroke-width="2.5"/><polyline points="58,18 46,36 56,36 44,54" fill="none" stroke="#fff0b3" stroke-width="2.5"/>`
+      },
+      {
+        num: "XVII", name: "星星 The Star",
+        upright: "希望曙光、心靈療癒、靈感湧現、對未來充滿平靜與信心。",
+        reversed: "信心動搖、感到失望、缺乏靈感、暫時看不見方向。",
+        icon: `<polygon points="50,18 57,40 80,40 61,54 68,76 50,62 32,76 39,54 20,40 43,40" fill="none" stroke="#fff0b3" stroke-width="2.2"/>`
+      },
+      {
+        num: "XVIII", name: "月亮 The Moon",
+        upright: "潛意識浮現、夢境啟示、感受敏銳、在迷霧中傾聽內心。",
+        reversed: "迷霧散去、看清謊言、克服內心恐懼、情緒逐漸明朗。",
+        icon: `<path d="M58 22 A26 26 0 1 0 58 78 A20 20 0 1 1 58 22 Z" fill="none" stroke="#fff0b3" stroke-width="2.5"/><path d="M22 76 Q36 70 50 76 T78 76" fill="none" stroke="#e5c158" stroke-width="2"/>`
+      },
+      {
+        num: "XIX", name: "太陽 The Sun",
+        upright: "光明喜悅、成功榮耀、充滿活力、坦誠相待與純粹的幸福。",
+        reversed: "暫時受阻、過度樂觀、缺乏熱情、光芒被短暫烏雲遮蔽。",
+        icon: `<circle cx="50" cy="50" r="16" fill="none" stroke="#fff0b3" stroke-width="2.5"/><line x1="50" y1="20" x2="50" y2="28" stroke="#e5c158" stroke-width="2.5"/><line x1="50" y1="72" x2="50" y2="80" stroke="#e5c158" stroke-width="2.5"/><line x1="20" y1="50" x2="28" y2="50" stroke="#e5c158" stroke-width="2.5"/><line x1="72" y1="50" x2="80" y2="50" stroke="#e5c158" stroke-width="2.5"/><line x1="29" y1="29" x2="35" y2="35" stroke="#e5c158" stroke-width="2.5"/><line x1="65" y1="65" x2="71" y2="71" stroke="#e5c158" stroke-width="2.5"/><line x1="71" y1="29" x2="65" y2="35" stroke="#e5c158" stroke-width="2.5"/><line x1="35" y1="65" x2="29" y2="71" stroke="#e5c158" stroke-width="2.5"/>`
+      },
+      {
+        num: "XX", name: "審判 Judgement",
+        upright: "內在覺醒、回應召喚、過去付出得到回報、迎向新階段。",
+        reversed: "自我懷疑、錯失良機、逃避檢視過去、猶豫不決。",
+        icon: `<polygon points="30,36 70,24 70,56 30,44" fill="none" stroke="#e5c158" stroke-width="2.5"/><path d="M35 66 Q50 56 65 66" fill="none" stroke="#fff0b3" stroke-width="2.5"/>`
+      },
+      {
+        num: "XXI", name: "世界 The World",
+        upright: "圓滿達成、目標實現、和諧統一、一段旅程的輝煌完成。",
+        reversed: "尚未完工、缺乏收尾、停滯在最後一步、需要重新整合。",
+        icon: `<ellipse cx="50" cy="50" rx="22" ry="30" fill="none" stroke="#e5c158" stroke-width="2.5"/><circle cx="50" cy="50" r="10" fill="none" stroke="#fff0b3" stroke-width="2"/>`
+      }
+    ];
+
+    // 1. 頁面切換邏輯（點擊「歡迎光臨」進入第二頁）
+    const landingPage = document.getElementById("landing-page");
+    const mainPage = document.getElementById("main-page");
+    const enterBtn = document.getElementById("enter-btn");
+    const backBtn = document.getElementById("back-btn");
+
+    enterBtn.addEventListener("click", () => {
+      landingPage.classList.add("fade-out");
+      setTimeout(() => {
+        landingPage.style.display = "none";
+        mainPage.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 650);
+    });
+
+    backBtn.addEventListener("click", () => {
+      mainPage.style.display = "none";
+      landingPage.style.display = "flex";
+      requestAnimationFrame(() => {
+        landingPage.classList.remove("fade-out");
+      });
+    });
+
+    // 2. 渲染上方區塊：22張全數攤開（可點擊翻轉正反面）
+    const galleryGrid = document.getElementById("gallery-grid");
+
+    TAROT_DATA.forEach((card) => {
+      const cardEl = document.createElement("div");
+      cardEl.className = "tarot-card";
+      cardEl.innerHTML = `
+        <div class="tarot-card-inner">
+          <!-- 正面：圖片與牌名 -->
+          <div class="card-face card-front">
+            <div class="card-numeral">${card.num}</div>
+            <div class="card-art">
+              <svg viewBox="0 0 100 100">${card.icon}</svg>
+            </div>
+            <div class="card-name-zh">${card.name.split(" ")[0]}</div>
+          </div>
+          <!-- 背面：正位與逆位涵義 -->
+          <div class="card-face card-back-meaning">
+            <div class="meaning-title">${card.num} · ${card.name.split(" ")[0]}</div>
+            <div class="meaning-box">
+              <span class="upright-label">▲ 正位涵義</span>
+              <p>${card.upright}</p>
+            </div>
+            <div class="meaning-box">
+              <span class="reversed-label">▼ 逆位涵義</span>
+              <p>${card.reversed}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 點擊翻面
+      cardEl.addEventListener("click", () => {
+        cardEl.classList.toggle("flipped");
+      });
+
+      galleryGrid.appendChild(cardEl);
+    });
+
+    // 3. 渲染下方區塊：22張蓋起來的牌陣（測今日運勢）
+    const facedownDeck = document.getElementById("facedown-deck");
+    const randomDrawBtn = document.getElementById("random-draw-btn");
+    const fortuneResult = document.getElementById("fortune-result");
+    const drawnCardVisual = document.getElementById("drawn-card-visual");
+    const drawnArtInner = document.getElementById("drawn-art-inner");
+    const fortuneBadge = document.getElementById("fortune-badge");
+    const fortuneCardTitle = document.getElementById("fortune-card-title");
+    const fortuneMeaning = document.getElementById("fortune-meaning");
+
+    // 洗牌函數
+    function getRandomFortune(selectedIndex = null) {
+      // 移除先前選取高亮
+      document.querySelectorAll(".facedown-card").forEach(el => el.classList.remove("selected"));
+
+      // 決定選中的牌背視覺
+      const deckCards = document.querySelectorAll(".facedown-card");
+      const visualPick = selectedIndex !== null ? selectedIndex : Math.floor(Math.random() * 22);
+      if (deckCards[visualPick]) {
+        deckCards[visualPick].classList.add("selected");
+      }
+
+      // 隨機抽取一張大阿爾克那與正逆位
+      const card = TAROT_DATA[Math.floor(Math.random() * TAROT_DATA.length)];
+      const isUpright = Math.random() < 0.5;
+
+      // 更新抽牌結果視覺
+      drawnCardVisual.classList.toggle("is-reversed", !isUpright);
+      drawnArtInner.innerHTML = `
+        <div class="card-numeral" style="font-size: 0.95rem;">${card.num}</div>
+        <div class="card-art">
+          <svg viewBox="0 0 100 100" style="width: 96px; height: 96px;">${card.icon}</svg>
+        </div>
+        <div class="card-name-zh" style="font-size: 1.05rem;">${card.name.split(" ")[0]}</div>
+      `;
+
+      if (isUpright) {
+        fortuneBadge.className = "fortune-badge badge-upright";
+        fortuneBadge.textContent = "✦ 今日抽牌結果：正位";
+        fortuneCardTitle.textContent = `${card.num} · ${card.name}（正位）`;
+        fortuneMeaning.textContent = `今日星象指引：${card.upright} 保持敞開的心胸迎接今日的流動，你將能順勢掌握關鍵契機。`;
+      } else {
+        fortuneBadge.className = "fortune-badge badge-reversed";
+        fortuneBadge.textContent = "✦ 今日抽牌結果：逆位";
+        fortuneCardTitle.textContent = `${card.num} · ${card.name}（逆位）`;
+        fortuneMeaning.textContent = `今日星象提醒：${card.reversed} 逆位並非厄運，而是宇宙溫柔地提醒你放慢腳步、重新調整內在節奏。`;
+      }
+
+      fortuneResult.classList.add("show");
+      fortuneResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // 生成 22 張蓋起來的牌
+    for (let i = 0; i < 22; i++) {
+      const hiddenCard = document.createElement("div");
+      hiddenCard.className = "facedown-card";
+      hiddenCard.title = `第 ${i + 1} 張神秘牌`;
+      hiddenCard.addEventListener("click", () => getRandomFortune(i));
+      facedownDeck.appendChild(hiddenCard);
+    }
+
+    // 隨機抽取按鈕
+    randomDrawBtn.addEventListener("click", () => getRandomFortune());
+
+    // 4. 背景虛幻星塵動畫
+    const canvas = document.getElementById("starfield");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.004
+      }));
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.alpha += s.speed;
+        const opacity = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.75;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 185, ${opacity})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    animateStars();
+  </script>
+</body>
+</html>
